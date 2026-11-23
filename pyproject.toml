@@ -1,0 +1,5 @@
+[project]
+name = "iphs400-mp3-research"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []

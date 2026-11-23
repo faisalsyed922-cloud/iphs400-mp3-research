@@ -1,0 +1,6 @@
+.venv/
+.claude/skills/
+.claude/agents/
+.aris/mcp.json
+.env
+__pycache__/
