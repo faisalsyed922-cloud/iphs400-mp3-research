@@ -31,15 +31,18 @@ Passage that shows it (Section 10, Conclusion, p. 6):
 Decision: MODIFY. Keep the research question, but measure Haiku's real first-attempt failure rate before committing to the retry arms.
 - Task set: all 378 MBPP+ tasks (replaces the earlier ~200).
 - Stage 1 (baseline/debug run): one first attempt per task, 378 calls, no retries. Record the number of failed tasks F and the pass rate. This baseline score is recorded before any retry arm runs.
-- Stop rule: if F >= 30, run the three retry arms on the MBPP+ failures only. If F < 30, add all 164 HumanEval+ tasks (the paper's secondary benchmark, Sec. 3) and run first attempts on them before any retry arm. Then run the retry arms on all failures from both benchmarks.
-- Reporting: report F per benchmark and pooled, and the final failed-task count per arm, whatever it is. Analyze each benchmark separately as well as pooled. If the pooled count is still < 30, say the comparison is underpowered, and report a paired interval on the difference rather than only "no significant difference."
+- Stop rule (threshold settled at 40 in run B v2, see refine-logs/EXPERIMENT_PLAN.md §6; this replaces the earlier 30): if F >= 40, run the three retry arms on the MBPP+ failures (a seeded random 40 if F > 40). If 19 <= F <= 39, add all 164 HumanEval+ tasks (the paper's secondary benchmark, Sec. 3) and run first attempts on them before any retry arm; if the pooled failure count is then >= 40, run the arms on a seeded random 40 of the pooled failures. If the pooled count is < 40, run no arms and report the study as underpowered. If F <= 18 (pass rate >= 0.95) or F >= 360 (pass rate <= 0.05), stop as ceiling or floor and propose a harder design.
+- Why 40 and not 30: 30 was set before any power analysis. At 30% discordance the 95% interval on the rate difference is about ±19.6 pp at F = 30 and ±17.0 pp at F = 40, and 40 caps arm calls at 240 instead of 480. Neither value reaches the ±10 pp margin; the discordant-pair count is the binding constraint. See the plan, §6a.
+- Reporting: report F per benchmark and pooled, and the final failed-task count per arm, whatever it is. Analyze each benchmark separately as well as pooled. If the pooled count is still < 40, say the comparison is underpowered, and report a paired interval on the difference rather than only "no significant difference."
 - Why: only first-attempt failures can differ between arms, so a tie is only meaningful if enough tasks failed to detect a difference.
 
 ## Estimated calls
 Retries run only on failed tasks, share one first attempt across arms, and a task stops once it passes, so retry calls are at most F x 2 retries x 3 arms = 6F.
 - Stage 1: 378 calls.
-- If F >= 30 (MBPP+ only): 378 + at most 6F. F = 30 gives at most 558. F = 57 (15% failure) gives at most 720.
-- If F < 30 (add HumanEval+): 378 + 164 + at most 6 x (F_mbpp + F_humaneval). With about 19 + 8 failures that is at most 704.
+- Run B v2 caps the arms at 40 failing tasks, so arm calls are at most 240. Plus the 20-call debug run.
+- MBPP+ only path (F >= 40): at most 20 + 378 + 240 = 638 calls.
+- HumanEval+ fallback path (19 <= F <= 39): at most 20 + 378 + 164 + 240 = 802 calls.
+- Worst-case cost at Haiku 5.5 list price ($0.10/MTok input, $0.50/MTok output): about $0.57 for 802 calls. Real cost comes from the debug run's logged tokens.
 - Most of the bound is not reached, because retry 2 is only needed after retry 1 fails.
 - The earlier estimate (~380 total, from ~200 tasks and 15% failure) was too low. The new upper bounds can exceed the 300-600 target, so check the Stage 1 result before spending the retry budget.
 - This session: 0 experiment calls and 0 reviewer calls.

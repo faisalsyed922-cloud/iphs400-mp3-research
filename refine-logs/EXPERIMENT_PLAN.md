@@ -1,0 +1,194 @@
+# Experiment plan (run B), v2: blind resampling vs self-repair for claude-haiku-5-5
+
+Status: v2 approved by user (MODIFY, four changes). Debug run approved after the reference gate passed (done).
+**Amendment after the debug probe (new decision, §3a):** claude-haiku-5-5 rejects the `temperature` parameter (HTTP 400). All calls therefore use API default decoding. The greedy-first-attempt and temperature-0.8 settings below are void.
+Budget until next gate: max 20 Haiku calls, 0 reviewer calls. Reviewer calls used: 0.
+Stop and return to user if cumulative spend reaches $10 (see §7).
+Prior work: arXiv:2604.10508 (Sec. V-I, Table VII) and arXiv:2606.31511 (Sec. 2.1.2, 2.2.2, 3). See `idea-stage/IDEA_REPORT.md`.
+Code: reimplemented in `experiments/selfrepair_b/`. Nothing copied from github.com/vermayuvraj/self-improving-agent (no LICENSE).
+
+## Changelog v1 → v2
+1. **Cost and cap.** Haiku 5.5 price is $0.10/MTok input and $0.50/MTok output for prompts up to 100K tokens (pricing page). The debug run logs tokens per call, and the full-experiment cost is estimated from those numbers. Hard spend stop at $10.
+2. **Inconclusive class added** (§6). Explicit three-way classification.
+3. **Threshold settled at F ≥ 40** (was 30 in `notes/paper-choice.md`). Both files now say 40. Reasoning in §6.
+4. **Reference gate before any Haiku call.** The scorer must pass all 378 EvalPlus reference solutions. Result: 378/378 pass, and both negative controls fail on every task (`results/run-B/reference_check.json`). The gate failed twice before it passed; the scorer was fixed each time (§5a).
+Also in v2: arm-cap reduced from 80 to 40 failing tasks; feedback uses only original MBPP assertions (approved).
+
+## 1. Question and hypothesis
+
+**Question:** For claude-haiku-5-5, does blind resampling match or beat self-repair when each task gets three attempts in total (one first attempt plus two retries), measured by pass@1 at k=2 retries on MBPP+?
+
+**H1:** On the tasks where the first attempt fails, blind resampling (B) matches or beats self-repair (A). Operationally: non-inferiority with a 10 pp margin, on the paired failing set (§6).
+
+**Refutation of H1:** self-repair is significantly better: the upper 95% bound of (B − A) is below 0.
+
+**H2 (placebo):** B vs C and A vs C separate "showing the failed program" from "showing test output". Both are reported with CIs. H2 is exploratory and has no pass/fail threshold beyond the CI reading.
+
+**Expected direction from prior work:** 2604.10508 reports self-repair preferred for capable models, at 5 attempts, on HumanEval. H1 predicts the reverse at 3 attempts on MBPP+.
+
+## 2. Arms
+
+All arms share one first attempt per task (API default decoding, see §3a). Only retries differ.
+
+| Arm | Name | Retry prompt (attempts 2 and 3) |
+|---|---|---|
+| A | Self-repair | Original task prompt, the most recent failed program, and the feedback: the first failing ORIGINAL MBPP assertion, with the expected and actual values. If every original assertion passes but the full scorer fails, the feedback is the generic sentence "Your solution passed the example assertions but failed the full test suite." (amendment, see §2a). |
+| B | Blind resampling | Original task prompt only. |
+| C | Placebo | Original task prompt, the most recent failed program, and "Your solution failed the tests. Write a corrected, different solution." No test output. |
+
+**2a. Feedback amendment (new in v2, needs the user's confirmation at the next gate).** Some tasks pass every original MBPP assertion but still fail the full MBPP+ scorer (for example, `return a` for `minimum`). For those, arm A has no failing assertion to show. The amendment gives the generic sentence above. It reveals no test value, and it is the only feedback in that case. Without it, arm A would have no feedback at all for those tasks.
+
+**Feedback source:** only `task["assertion"]` (the original MBPP asserts). The MBPP+ base and plus inputs are used only for scoring. All 378 tasks have an `assertion` field (checked).
+
+## 3. Fixed settings (identical across arms)
+
+| Setting | Value | Why |
+|---|---|---|
+| Model | claude-haiku-5-5 | User's choice |
+| First attempt | API default decoding (no temperature set) | Same for all arms. The model rejects `temperature`. |
+| Retries | API default decoding, same for all arms | No temperature confound, as in 2604.10508 (which used different temperatures). Diversity for blind resampling now depends on the model's default sampling: see §3a. |
+| Max output tokens | 1,024 per call | Same cap as 2606.31511 |
+| Attempts | 3 total (1 first + 2 retries), stop at first full pass | Matches "k=2 retries" |
+| Scoring | `experiments/selfrepair_b/mbpp_scorer.py`: all base and plus inputs vs canonical output | Primary metric |
+| Feedback execution | subprocess, 10 s timeout, empty temp dir | Same sandbox pattern |
+| Seed | task selection uses `random.Random(0)` | Reproducibility. Whether the API accepts a seed is [VERIFY]. |
+
+Token accounting: every call logs input and output tokens, per arm and per task.
+
+## 3a. Decoding amendment (after the debug probe)
+
+- **Finding:** `claude-haiku-5-5` returned HTTP 400 "temperature: Extra inputs are not permitted" (probe, 2026-12-13). The installed Anthropic SDK also has no temperature argument. Temperature is therefore not controllable for this model.
+- **Consequence:** the design no longer varies temperature. All arms use default decoding, which removes the temperature confound. The first attempt is a default-decoding sample, not a greedy one, so the failing set is a sample. This is still shared across arms.
+- **Risk to blind resampling:** if default decoding is near-deterministic, a blind retry can reproduce the previous program. Then arm B adds nothing. The debug run recorded identical-to-previous retries (0 of 8, small n). Stage 1 must record this for every retry. **Decision for the next gate:** accept default decoding for all arms, or stop the study and report that the model cannot run the temperature design.
+- **Cost of the probe:** one request rejected with 400. Counted in the 20-call cap.
+
+## 4. Items
+
+- **Primary:** MBPP+ (378 tasks), EvalPlus `get_mbpp_plus()` (dataset from evalplus release v0.2.0, read at run time). Version pin: [VERIFY the exact evalplus package version in `uv.lock`] — evalplus 0.3.1 was installed for this check.
+- **Secondary, conditional (§6):** HumanEval+ (164 tasks).
+
+## 5. Metric
+
+**pass@1 at k=2 retries** (solved within three attempts). A task is solved if any of attempts 1, 2, or 3 passes all scorer tests. Reported as count/total, for example "solved 31/40". Never labelled first-attempt pass@1.
+
+## 5a. Reference gate (done, before any Haiku call)
+
+| Check | Result |
+|---|---|
+| Canonical solutions, all 378 tasks | 378 pass (`results/run-B/reference_check.json`, `gate_ok: true`) |
+| Negative control: stub `return None` | 0 pass |
+| Negative control: empty program | 0 pass |
+
+The gate failed twice before it passed. Each cause was in the scorer, not the data:
+- Two equal `re.Match` objects compared unequal (identity). Fixed by normalising matches to (span, text) before comparing.
+- Inputs with `inf` and `nan` could not round-trip through `repr`. Fixed by pickling the inputs.
+- 4 reference solutions timed out at 5 s. The slowest, Mbpp/599, needs about 21 s over all its inputs. The timeout is now 60 s per task. Mbpp/255 also needed a raw-equality check before normalising, because its output has about 1.6M tuples.
+
+## 6. Stop rule (numeric, F threshold settled at 40)
+
+Let p1 = first-attempt pass rate on MBPP+ (378 tasks, default decoding), and F = failing tasks.
+
+| Condition | Action |
+|---|---|
+| **S0 ceiling/floor:** p1 ≥ 0.95 (F ≤ 18) or p1 ≤ 0.05 (F ≥ 360) | Stop. Report the baseline score. Propose a harder design. Run no arms. (Project rule, 5-point threshold.) |
+| **S1:** F ≥ 40 | Run arms A, B, C on the failing tasks. If F > 40, take a random 40 with seed 0 and state that it was subsampled. |
+| **S2:** 19 ≤ F ≤ 39 | Run the 164 HumanEval+ first attempts. Pool failures: F_pool = F_mbpp + F_humaneval. If F_pool ≥ 40, run the arms on a seeded random 40 of them. |
+| **S3:** F_pool < 40 after S2 | Run no arms. Report underpowered, with the first-attempt baseline only. No tie or win claim. |
+
+**Why 40 and not 30 (settles the conflict with `notes/paper-choice.md`).** The two numbers were both judgement calls. The earlier 30 came before any power analysis. 40 is chosen because: (a) with 30% of failing tasks discordant between arms, the 95% interval on the rate difference is ±19.6 pp at F = 30 and ±17.0 pp at F = 40; (b) it caps arm calls at 240 instead of 480. Neither value reaches the ±10 pp margin, and §6a shows why the count is not the binding constraint. `notes/paper-choice.md` now says 40 too.
+
+**6a. What the failing count can and cannot show (answers "how many failures for a 2–3 task difference").**
+- A net difference of 2–5 solved tasks is never significant under an exact paired (McNemar) test, at any failure count. The smallest significant pattern is 6 discordant pairs all in one direction (6 vs 0, p = 0.031).
+- The 95% interval on the task-count difference is about ±1.96·√d, where d is the number of discordant pairs. Keeping it within ±3 tasks needs d ≤ 2. Realistic disagreement is far higher. At F = 40 with 30% discordance (d = 12) the interval is about ±7 tasks.
+- So the answer is: no realistic number of failing tasks resolves a 2–3 task difference. The study can detect differences of about 6 tasks or more, and only when disagreement is mostly one-sided.
+
+**Decision rule on the paired failing set (S1 and S2).** Paired CI for the rate difference (exact McNemar counts; Newcombe paired interval; implementation [VERIFY against a reference before the run]).
+
+| Classification | Condition on the 95% CI for (B − A) | Reading |
+|---|---|---|
+| **Supported (H1)** | lower bound > −10 pp | Blind resampling is non-inferior at the 10 pp margin |
+| **Refuted (H1)** | upper bound < 0 pp | Self-repair is significantly better |
+| **Inconclusive** | neither of the above | Not supported and not refuted. Report as underpowered, with the discordant-pair count. |
+
+Example: CI from −14 to +3 pp. The lower bound is below −10, so H1 is not supported. The upper bound is above 0, so H1 is not refuted. Classification: **inconclusive**.
+
+Inconclusive is the expected outcome given §6a, and it is stated now so that it cannot be argued into a win or a tie afterwards. Report the discordant-pair count for every comparison.
+
+## 7. Call cap and cost
+
+### Call cap
+
+| Phase | Haiku calls | Notes |
+|---|---|---|
+| Debug run | ≤ 20 | §8. Hard cap. |
+| Stage 1, MBPP+ first attempts | 378 | Greedy. The 10 debug first attempts are reused, so the true count is 368 new calls. The cap still counts all 378. |
+| Stage 1b, HumanEval+ (only in S2) | ≤ 164 | Conditional |
+| Arms A, B, C | ≤ 6 × 40 = 240 | 2 retries per failing task per arm, at most 40 tasks |
+| **Total, MBPP-only path** | **≤ 638** | 20 + 378 + 240 |
+| **Total, with HumanEval fallback** | **≤ 802** | 20 + 378 + 164 + 240 |
+
+The v1 cap was 1,042. It is now 802 at most, and 638 on the MBPP-only path.
+
+### Cost
+
+Price: Haiku 5.5, $0.10/MTok input, $0.50/MTok output (prompts up to 100K tokens).
+
+- **Worst-case estimate per call** (before the debug run): 1,500 input tokens, +30% tokenizer allowance → about 2,000 input tokens, and 1,024 output tokens. Cost = 2,000 × $0.10/MTok + 1,024 × $0.50/MTok ≈ $0.00071.
+- **Worst case for the whole plan:** 802 × $0.00071 ≈ **$0.57**. The $10 limit is therefore a backstop, not an expected constraint.
+- **Real estimate:** after the debug run, replace the worst-case per-call number with the measured average input and output tokens, then multiply by the planned call count. The estimate is recorded in `results/run-B/debug_summary.md`.
+- **Hard spend stop:** the harness adds up cost from logged usage after every call. At $10.00 cumulative, it stops and returns control to the user. This is an exit condition, not an optimisation.
+- The "+30% tokenizer allowance" is taken from the pricing page's note on newer Claude models. Whether it applies to Haiku 5.5 is [VERIFY].
+
+## 8. Debug run (approved): ≤ 20 Haiku calls
+
+Purpose: check the harness, the prompt formats, the feedback path, and the token and cost logging. This is not a result.
+
+| Part | Calls | What it tests |
+|---|---|---|
+| 10 MBPP+ tasks (`random.Random(0)`), first attempt | 10 | Real first-attempt pass rate, token logging |
+| 2 forced-failure tasks (not among the 10), a stub `return None` as the failed first attempt, arms A, B, C once each | 6 | Arm prompts, feedback path, retry logging |
+| Up to 4 real first-attempt failures, one retry each, arms cycled A, B, C | ≤ 4 | Retry path on real failures |
+| **Total** | **≤ 20** | Enforced by the Budget class before each call |
+
+Reporting: first-attempt pass rate on the 10 real tasks, with an interval. With n = 10 the interval is wide. The S0 ceiling rule is applied at Stage 1, not here. Forced-failure rows are reported separately and are never counted in any rate. Tokens and cost per call, and the measured average, feed the §7 cost estimate.
+
+Unit tests (`experiments/selfrepair_b/test_harness.py`, mock model, no API calls): code extraction, arm prompts, feedback content, stop-on-pass, temperature, token and cost logging, and both budget caps. All pass.
+
+## 9. Outputs
+
+- `results/run-B/reference_check.json`: reference gate (done).
+- `results/run-B/calls.jsonl`: one row per model call. Fields: run, task_id, benchmark, phase, arm, attempt, temperature, input tokens, output tokens, cost, passed, reason, forced flag, feedback, code, raw response.
+- `results/run-B/debug_summary.md`: debug results, tokens, cost, and the cost estimate for §7.
+- `results/run-B/summary.md` (later): counts beside every rate, paired CIs, discordant-pair counts, tokens per arm, and the H1 classification.
+- `results/run-B/stop_rule_log.md` (later): the S0–S3 branch taken, with the numbers that triggered it.
+- Raw outputs are kept. No row is deleted after the fact.
+
+## 10. Alternative explanations to rule out or report
+
+1. **Token budget (not matched):** report tokens per arm. A token-matched comparison is post hoc, if any.
+2. **Feedback leakage:** feedback uses only original MBPP asserts. Placebo C tests whether being told the attempt was wrong explains any gain. The 2a fallback reveals no test values.
+3. **Ceiling or floor:** handled by S0.
+4. **Contamination:** MBPP+ may be in Haiku's training data [VERIFY]. This cannot be controlled, and it is a stated limitation.
+5. **Shared failing set:** the failing set comes from the same first attempt in every arm, so it does not bias the arm comparison.
+
+## 11. What counts as a useful result
+
+- H1 supported: a non-inferiority result for MBPP+, 3 attempts, one model, default decoding for all calls.
+- H1 refuted: self-repair is significantly better. This matches the direction of 2604.10508, and extends it to a stronger model at a smaller budget.
+- Inconclusive: the most likely outcome (§6a). It is reported with its discordant-pair count, and it is not read as a tie.
+
+## 12. Decisions needed at the next gate
+
+1. Confirm the feedback amendment (§2a).
+2. Confirm the F threshold of 40 and the §6 classification.
+3. Approve Stage 1 (up to 378 calls, plus the HumanEval fallback if S2 applies), only after the debug summary is reported.
+
+## 13. Unverified items
+
+- evalplus version pin in `uv.lock`, and the dataset release [VERIFY].
+- Whether the API accepts a sampling seed for Haiku 5.5 [VERIFY].
+- Whether the +30% tokenizer allowance applies to Haiku 5.5 [VERIFY].
+- Paired CI implementation [VERIFY against a reference].
+- Contamination of MBPP+ in Haiku's training data [VERIFY].
+- 2606.31511 beyond the first 100K characters [VERIFY].
+- 2604.10508 feedback content for assertion failures [VERIFY].
