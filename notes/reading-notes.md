@@ -42,3 +42,7 @@ setup: Qwen2.5-Coder 1.5B/3B/7B, quantized, on one 6GB GPU. first try is greedy;
 - does blind resampling still beat self-repair with a much stronger model like haiku, where first attempts are way better than 7B? the paper literally names this as "the sharpest remaining test" (Sec 10)
 - since most gains come by k=2, does the ordering hold with a tiny budget like k=2 instead of 8? (cheaper for me too)
 - arms are compared at matched attempts, not matched tokens (Sec 9), so does the result change if you compare at equal tokens?
+
+## For the plan gate (run B)
+- plan must fix the Haiku model ID, first-attempt decoding (greedy like the paper), retry temperature (0.8), and the exact prompt before Stage 1
+- failures must be scored with the paper's rule: EvalPlus differential testing against the reference, or F near 30 could be off

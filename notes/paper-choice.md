@@ -27,11 +27,22 @@ Passage that shows it (Section 10, Conclusion, p. 6):
 2. My change: blind resampling (original prompt, no failed attempt)
 3. Control: placebo (failed program + "this was wrong", no test output)
 
+## Task set and stop rule (written before any run)
+Decision: MODIFY. Keep the research question, but measure Haiku's real first-attempt failure rate before committing to the retry arms.
+- Task set: all 378 MBPP+ tasks (replaces the earlier ~200).
+- Stage 1 (baseline/debug run): one first attempt per task, 378 calls, no retries. Record the number of failed tasks F and the pass rate. This baseline score is recorded before any retry arm runs.
+- Stop rule: if F >= 30, run the three retry arms on the MBPP+ failures only. If F < 30, add all 164 HumanEval+ tasks (the paper's secondary benchmark, Sec. 3) and run first attempts on them before any retry arm. Then run the retry arms on all failures from both benchmarks.
+- Reporting: report F per benchmark and pooled, and the final failed-task count per arm, whatever it is. Analyze each benchmark separately as well as pooled. If the pooled count is still < 30, say the comparison is underpowered, and report a paired interval on the difference rather than only "no significant difference."
+- Why: only first-attempt failures can differ between arms, so a tie is only meaningful if enough tasks failed to detect a difference.
+
 ## Estimated calls
-About 200 MBPP+ tasks x 1 first attempt = 200 calls.
-If Haiku fails about 15% (about 30 tasks): 30 failures x 2 retries x 3 arms = 180 calls.
-Total about 380 Haiku calls, inside the 300-600 target.
-If Haiku fails far fewer tasks, the debug run will show it, and I will use harder tasks or more of them.
+Retries run only on failed tasks, share one first attempt across arms, and a task stops once it passes, so retry calls are at most F x 2 retries x 3 arms = 6F.
+- Stage 1: 378 calls.
+- If F >= 30 (MBPP+ only): 378 + at most 6F. F = 30 gives at most 558. F = 57 (15% failure) gives at most 720.
+- If F < 30 (add HumanEval+): 378 + 164 + at most 6 x (F_mbpp + F_humaneval). With about 19 + 8 failures that is at most 704.
+- Most of the bound is not reached, because retry 2 is only needed after retry 1 fails.
+- The earlier estimate (~380 total, from ~200 tasks and 15% failure) was too low. The new upper bounds can exceed the 300-600 target, so check the Stage 1 result before spending the retry budget.
+- This session: 0 experiment calls and 0 reviewer calls.
 
 ## Approval
 None requested.
