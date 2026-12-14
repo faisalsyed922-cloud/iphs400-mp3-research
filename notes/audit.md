@@ -38,3 +38,10 @@
 ## Prose
 | Location | Before | After | Reason |
 |---|---|---|---|
+| Abstract, sentence 3 | "Prior work finds blind resampling ahead for small code models, but tests no model whose first attempts are strong." | "...work on stronger models favors self-repair but has no placebo arm and uses a different temperature in each arm." | too broad: 2604.10508 tested Llama 3.3 70B (I checked its Table VII) |
+| Related work, Verma | "writes near-identical code on later attempts, and blind resampling avoids this" | "reproduces a near-identical program in 33-68% of retries, against 2-14% under blind resampling" | overstated; see Citations row 1 |
+| Related work, Olausson | WebFetch and character-count sentences ending "this absence is [VERIFY]" | "It has no placebo arm." | I searched the full PDF for "placebo": 0 results; the tool details were process notes, not content |
+| Related work, Arimbur | "Whether its repair prompt includes expected-versus-actual values is [VERIFY]." | states what Sec. IV-A says: problem, previous code and error message; values not specified | I read Sec. IV-A (p. 3) and replaced the placeholder with what it says |
+| Related work, Iscan | scope sentence, and "its remaining content is [VERIFY]" | adds 0.5B-1.5B models, 8 failed candidates, the 25 vs 7 unlocks and the tie; placeholder sentence removed | narrower than the source (Citations row 5); every claim is checked against the abstract |
+| Conclusion, next experiment | recommends arm A0 (feedback limited to original MBPP assertions) | a fourth arm: blind resampling given the same held-out input, without the failed program | A0 repeats A on the 12 non-2a tasks and is nearly C on the 53 2a tasks, as I argued at the review gate; the new arm isolates whether seeing the failed code matters |
+| Whole paper, [VERIFY] marks | 3 left | 0 | each resolved by a check or removed (rows above) |
