@@ -5,7 +5,7 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | Check | Result | What was checked |
 |---|---|---|
 | F1.1 | PASS | paper/main.tex and paper/references.bib exist |
-| F1.2 | SKIP | paper/main.pdf exists; rebuild skipped (--no-build) |
+| F1.2 | PASS | paper/main.pdf exists and main.tex rebuilds: `tectonic main.tex` exit 0 |
 | F1.3 | FAIL | the PDF has None pages (4 to 10 required) |
 | F1.4 | PASS | abstract 204 words (250 at most); missing sections: none |
 | F1.5 | PASS | placeholder marks in the LaTeX source: none |
@@ -41,8 +41,8 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | T4.3 | FAIL | usage ledger rows missing for session(s): 153a068c, 2b9b370a, 4807c1b9 |
 | D1.1 | PASS | 6 references are both in references.bib and cited in main.tex (5 at least) |
 | D1.2 | PASS | cited but not in the .bib: none; in the .bib but never cited: none |
-| D1.3 | SKIP | at most one reference with a metadata mismatch (run with --online; the instructor confirms) |
-| D1.4 | SKIP | no reference with a metadata mismatch (run with --online; the instructor confirms) |
+| D1.3 | PASS | at most one reference with a metadata mismatch. mismatches: none; left for the instructor: none |
+| D1.4 | PASS | no reference with a metadata mismatch. mismatches: none; left for the instructor: none |
 | D1.5 | PASS | audit references table has 6 rows for 6 .bib entries |
 | D2.1 | HUMAN | at least 80% of the numbers in the abstract trace to a raw file and a formula in the audit numbers table |
 | D2.2 | HUMAN | all of them do |
@@ -52,8 +52,8 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | D3.2 | PASS | audit tables: references 6 rows, numbers 12 rows, prose 7 rows (1 at least in each) |
 | D3.3 | HUMAN | the first numbers row and the first prose row of the audit reproduce: the stated check or edit is what the files show |
 | D3.4 | HUMAN | the abstract's main claim is no wider than the main results table supports |
-| D4.1 | FAIL | README is missing: what this is, rebuild the PDF, recompute the results, repository map |
-| D4.2 | FAIL | README AI-use statement; models in transcripts not named there: claude-haiku-5-5, claude-sonnet-5-5 |
+| D4.1 | PASS | README is missing: nothing |
+| D4.2 | PASS | README AI-use statement; models in transcripts not named there: none |
 | C1.1 | HUMAN | the gap is one specific unmet condition, stated in one sentence |
 | C1.2 | HUMAN | a quoted base-paper passage with its section or page shows the gap |
 | C1.3 | HUMAN | the three closest related works are named, each with its mechanism in one sentence |
@@ -105,4 +105,4 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | R6.3 | HUMAN | what changed in your thinking is stated and follows from the turning point you quote |
 | R6.4 | HUMAN | one concrete thing you would do differently next time |
 
-Script checks: 45 PASS, 8 FAIL, 3 SKIP of 56. Human checks: 44. Total checks: 100 (one point each).
+Script checks: 50 PASS, 6 FAIL, 0 SKIP of 56. Human checks: 44. Total checks: 100 (one point each).

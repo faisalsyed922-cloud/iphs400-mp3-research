@@ -89,6 +89,6 @@ The AI generally got the facts right but presented other papers' findings as mor
 ## 7. How my thinking changed
 
 - **At the start:** "what i'm interested in is whether blind resampling is still more effective than self-repair when using a significantly stronger model like claude haiku." (`transcripts/153a068c-fb0f-410f-ad68-0ec075b03113.jsonl`, turn 1)
-- **Turning point:** "All 65: B vs A: N=65; B solved 8, A solved 34" (`results/run-B/arms_summary.md`, paired comparisons)
+- **Turning point:** "All 65: B vs A (N=65): B solved 8, A solved 34" (`results/run-B/arms_summary.md`, paired comparisons)
 - **What changed:** I expected blind resampling to perform at least as well as self-repair. Instead, self-repair won, mostly on tasks where Haiku misunderstood what the problem asked and only arm A was told the intended behavior. My original question about which retry strategy works better ignored what information each strategy receives, so I narrowed my conclusion and rejected A0.
 - **Next time:** Before running anything, I would read the exact prompt each arm receives. Something as small as the word "different" in the placebo prompt may have influenced the results.
