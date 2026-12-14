@@ -32,11 +32,19 @@ All arms share one first attempt per task (API default decoding, see §3a). Only
 
 | Arm | Name | Retry prompt (attempts 2 and 3) |
 |---|---|---|
-| A | Self-repair | Original task prompt, the most recent failed program, and the feedback: the first failing ORIGINAL MBPP assertion, with the expected and actual values. If every original assertion passes but the full scorer fails, the feedback is the generic sentence "Your solution passed the example assertions but failed the full test suite." (amendment, see §2a). |
+| A | Self-repair | Original task prompt, the most recent failed program, and the feedback. For ordinary failures: the first failing ORIGINAL MBPP assertion, with expected and actual values. For §2a tasks: the quoted plus input q (§2a, option 2), with the previous program's output and the expected output. |
 | B | Blind resampling | Original task prompt only. |
 | C | Placebo | Original task prompt, the most recent failed program, and "Your solution failed the tests. Write a corrected, different solution." No test output. |
 
-**2a. Feedback amendment (new in v2, needs the user's confirmation at the next gate).** Some tasks pass every original MBPP assertion but still fail the full MBPP+ scorer (for example, `return a` for `minimum`). For those, arm A has no failing assertion to show. The amendment gives the generic sentence above. It reveals no test value, and it is the only feedback in that case. Without it, arm A would have no feedback at all for those tasks.
+**2a. Section 2a tasks: option 2 (decided, v3).** A §2a task passes every original MBPP assertion but fails the full MBPP+ suite. The first design gave arm A only a generic sentence on these tasks. Stage 1 showed 53 of 65 failures are §2a, so arm A would have been a placebo for most of the experiment. The user therefore chose option 2:
+- Arm A receives the first failing PLUS-test input q of the Stage-1 program, with the expected and actual output (or the timeout, or the exception).
+- q is excluded from scoring for that task in all three arms, including the shared first attempt, which is re-scored with q excluded.
+- **Reasoning (documented per the user's request).** 2604.10508 §9 (Threats to validity, verified in the HTML text) states: "Feedback quotes failing inputs drawn from the same suite used for scoring," and "any leakage would inflate the condition that lost." In that paper, the losing arm was self-repair. Our leak gives arm A information from the scoring suite, so any leak biases the comparison toward A. If blind resampling (B) still matches or beats A under this bias, the conclusion for B is conservative. Limit of the argument: the leak is assumed to help A, not measured. The exclusion removes q from A's score, but the revealed behaviour may still help A on other inputs, and that direction also favours A.
+- **Answer to the question "does every §2a task keep a plus test after exclusion?"** Yes. The minimum is 100 plus inputs after excluding one (from 101 before). Three further facts matter:
+  - Mbpp/294, /622 and /771 have only one failing input in the Stage-1 program, and it is a plus input. Once q is excluded, the Stage-1 program passes every remaining input. These three tasks are solved at attempt 1 in all arms, so no arm can differ on them. They stay in the 65-task set.
+  - Mbpp/126, /300 and /765 time out on q or nearby inputs. Mbpp/765 needed a longer total limit (1,500 s) to attribute its outcomes. After excluding q it still fails (10 other inputs time out), so it remains a failure.
+  - Mbpp/737, /787 and /794 first fail on a base input. Their quoted input is the first failing plus input.
+- The first attempt passes under final scoring for 3 tasks (above). The first-attempt pass rate on all 378 tasks under final scoring is therefore (313+3)/378 = 0.836, not 0.828. Both are reported.
 
 **Feedback source:** only `task["assertion"]` (the original MBPP asserts). The MBPP+ base and plus inputs are used only for scoring. All 378 tasks have an `assertion` field (checked).
 
@@ -84,6 +92,12 @@ This design deviates from 2604.10508, which used greedy decoding for the first a
 - Report the A vs C comparison twice: on all tasks, and with the 2a tasks removed. Both show counts beside rates and the paired CI.
 - Do not drop 2a tasks from the primary analysis. They are reported as a separate line.
 
+## 6c. Arms run (v3, executed)
+
+- Set: all 65 Stage-1 failures. Same tasks for A, B and C. Budget: 390 Haiku calls, no reviewer calls.
+- Code: `experiments/selfrepair_b/prepare_arms.py` (quoted inputs, re-scoring; `fix_765.py` for the one task that needed a longer limit), `run_arms.py` (arms), `analyze_arms.py` (summary). Output: `results/run-B/arms_setup.json`, `arms_calls.jsonl`, `arms_summary.md`.
+- The debug run and Stage 1 are unaffected by the exclusion. The earlier debug rows and Stage-1 rows are not rescored.
+
 ## 6b. Same-task rule (user question, answered)
 
 Every task in the failing set goes through all three arms, A, B and C, each with its own two retries. The debug run gave each failed task only one arm, because it was a harness check and not a comparison. The main experiment does not do that. The failing set is fixed after Stage 1 and is identical across the three arms. If F > 40, the seeded random 40 are the same set for all three arms. No arm runs on a task that the others do not run on. Any task that fails to run in one arm (API error, budget stop) is reported as missing for that arm, and the comparison is restricted to tasks present in all three.
@@ -117,7 +131,7 @@ Let p1 = first-attempt pass rate on MBPP+ (378 tasks, default decoding), and F =
 | Condition | Action |
 |---|---|
 | **S0 ceiling/floor:** p1 ≥ 0.95 (F ≤ 18) or p1 ≤ 0.05 (F ≥ 360) | Stop. Report the baseline score. Propose a harder design. Run no arms. (Project rule, 5-point threshold.) |
-| **S1:** F ≥ 40 | Run arms A, B, C on the failing tasks. If F > 40, take a random 40 with seed 0 and state that it was subsampled. |
+| **S1:** F ≥ 40 | Run arms A, B, C on all F failing tasks. No subsample (v3 decision: 65 tasks, 390 calls). |
 | **S2:** 19 ≤ F ≤ 39 | Run the 164 HumanEval+ first attempts. Pool failures: F_pool = F_mbpp + F_humaneval. If F_pool ≥ 40, run the arms on a seeded random 40 of them. |
 | **S3:** F_pool < 40 after S2 | Run no arms. Report underpowered, with the first-attempt baseline only. No tie or win claim. |
 
@@ -149,7 +163,7 @@ Inconclusive is the expected outcome given §6a, and it is stated now so that it
 | Debug run | ≤ 20 | §8. Hard cap. |
 | Stage 1, MBPP+ first attempts | 378 | Greedy. The 10 debug first attempts are reused, so the true count is 368 new calls. The cap still counts all 378. |
 | Stage 1b, HumanEval+ (only in S2) | ≤ 164 | Conditional |
-| Arms A, B, C | ≤ 6 × 40 = 240 | 2 retries per failing task per arm, at most 40 tasks |
+| Arms A, B, C | ≤ 6 × 65 = 390 | 2 retries per failing task per arm, all 65 tasks (v3). Tasks solved at attempt 1 use no retries. |
 | **Total, MBPP-only path** | **≤ 638** | 20 + 378 + 240 |
 | **Total, with HumanEval fallback** | **≤ 802** | 20 + 378 + 164 + 240 |
 

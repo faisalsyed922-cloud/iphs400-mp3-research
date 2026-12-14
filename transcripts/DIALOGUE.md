@@ -273,7 +273,7 @@ Models: claude-haiku-5-5. Run A (AUTO_PROCEED: true). Records 153.
 
 ## `45ee186b-8b21-4073-b267-2fec5aaa83b2.jsonl`
 
-Models: claude-haiku-5-5. Records 744.
+Models: claude-haiku-5-5. Records 1096.
 
 ### Turn 1 (command; record 6; 2026-12-14T02:26:43; 65 words)
 
@@ -388,6 +388,45 @@ budget until the next gate: a maximum of 378 haiku calls for stage 1 and 0 revie
 </pasted_content id="70e0">
 
 ### Turn 6 (command; record 742; 2026-12-14T19:44:12; 3 words)
+
+<command-name>/copy</command-name>
+            <command-message>copy</command-message>
+            <command-args></command-args>
+
+**Agent, before turn 7** (end of its message):
+
+> . The §2a tasks stay in the primary analysis and are also reported separately.
+> - **Same tasks for all three arms (§6b).** Yes. The failing set is fixed after Stage 1, and every task in it, or the seeded 40, goes through all three arms with two retries each. The debug run gave each task only one arm because it was a harness check, not a comparison.
+> 
+> One note on the debug retries: for Mbpp/725, the three arms' retries show the same similarity ratio. That suggests they produced the same code, which would mean the feedback had no effect on that task. I have not checked this.
+> 
+> Haiku calls used so far: 19 for the debug run and probe, plus 378 for Stage 1.
+> 
+> [[GATE: stage 1 review and §2a decision]]
+
+### Turn 7 (reply; record 746; 2026-12-14T19:46:23; 421 words)
+
+<pasted_content id="70e0">
+i went through `results/run-B/stage1_summary.md`. 313 out of 378 tasks passed on the first attempt (0.828), leaving us with 65 failures. stage 1 only cost $0.036, and we're comfortably above the threshold of 40 failures, putting us in branch s1.
+
+the section 2a finding is a pretty significant problem. if 53 of the 65 failed tasks only receive the generic sentence, arm a is essentially functioning as a placebo for most of the experiment. at that point, we're not really testing self-repair, which defeats the purpose of the experiment. for that reason, i don't think option 1 makes sense.
+
+i want to move forward with option 2, following a similar approach to the original paper. in section 9, the authors explain that their feedback included failing inputs from the same test suite used for scoring, and acknowledge that this leakage would have favored the arm that ultimately performed worse. for our section 2a tasks, i want arm a to receive feedback containing the first failing plus-test input, along with the expected and actual outputs. to account for potential leakage, exclude that specific input from scoring across all three arms for that task.
+
+any remaining bias would presumably favor self-repair, so if blind resampling still performs just as well, we can make a more conservative argument about our findings. make sure this reasoning is documented in `refine-logs/EXPERIMENT_PLAN.md`.
+
+i also don't think we should limit ourselves to the 40-task subsample anymore. the original purpose of subsampling was to reduce the number of calls and keep costs down, but considering that stage 1 only cost $0.036 for 378 calls, running all 65 failed tasks across three arms with two retries each (390 calls) should only cost a few cents. statistical power is already one of the biggest limitations of our experiment, so i don't see a good reason to sacrifice 25 potentially useful observations.
+
+one question before moving forward: after excluding the quoted input from scoring, will every section 2a task still have at least one remaining plus test to evaluate the generated code against?
+
+**DECISION: MODIFY** — move forward with option 2, applying the quoted-input exclusion equally across all three arms. run all 65 failed tasks through arms a, b, and c, with up to two retries per arm. make sure every arm is evaluated on the exact same tasks.
+
+stop once all three arms finish and report the results before making any reviewer calls.
+
+budget until the next gate: a maximum of 390 haiku calls and 0 reviewer calls.
+</pasted_content id="70e0">
+
+### Turn 8 (command; record 1094; 2026-12-14T20:40:03; 3 words)
 
 <command-name>/copy</command-name>
             <command-message>copy</command-message>

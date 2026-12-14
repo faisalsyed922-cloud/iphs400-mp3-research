@@ -1,0 +1,587 @@
+[
+ {
+  "task_id": "Mbpp/16",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/74",
+  "two_a": true,
+  "quoted": 16,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/92",
+  "two_a": true,
+  "quoted": 14,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/93",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/99",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/102",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/103",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/109",
+  "two_a": true,
+  "quoted": 5,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/113",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/119",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "runtime:IndexError",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "runtime:IndexError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/126",
+  "two_a": true,
+  "quoted": 16,
+  "quoted_status": "timeout",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "timeout",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/160",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "candidate_load:KeyError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/162",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/223",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "runtime:IndexError",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "runtime:IndexError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/244",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "runtime:TypeError",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "runtime:TypeError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/247",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "candidate_load:KeyError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/260",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "candidate_load:KeyError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/261",
+  "two_a": true,
+  "quoted": 8,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/267",
+  "two_a": true,
+  "quoted": 9,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/278",
+  "two_a": true,
+  "quoted": 12,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/287",
+  "two_a": true,
+  "quoted": 6,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/294",
+  "two_a": true,
+  "quoted": 100,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": true,
+  "first_reason_final": null,
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/300",
+  "two_a": true,
+  "quoted": 14,
+  "quoted_status": "runtime:OverflowError",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "runtime:OverflowError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/305",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/306",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "candidate_load:KeyError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/398",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "runtime:TypeError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/410",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/415",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/427",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "runtime:ValueError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/440",
+  "two_a": true,
+  "quoted": 15,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/446",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/448",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/451",
+  "two_a": true,
+  "quoted": 5,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/459",
+  "two_a": true,
+  "quoted": 5,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/468",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "candidate_load:KeyError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/556",
+  "two_a": true,
+  "quoted": 7,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/558",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/559",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "runtime:IndexError",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/576",
+  "two_a": true,
+  "quoted": 6,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/577",
+  "two_a": true,
+  "quoted": 6,
+  "quoted_status": "runtime:TypeError",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "runtime:TypeError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/579",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/589",
+  "two_a": true,
+  "quoted": 6,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/593",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/597",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "candidate_load:KeyError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/603",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "candidate_load:SyntaxError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/604",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/620",
+  "two_a": true,
+  "quoted": 26,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/622",
+  "two_a": true,
+  "quoted": 15,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": true,
+  "first_reason_final": null,
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/630",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "runtime:ValueError",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "runtime:ValueError",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/639",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/735",
+  "two_a": true,
+  "quoted": 19,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/737",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/739",
+  "two_a": true,
+  "quoted": 5,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/748",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/759",
+  "two_a": true,
+  "quoted": 11,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/765",
+  "two_a": true,
+  "quoted": 4,
+  "error": null,
+  "quoted_status": "timeout",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "timeout"
+ },
+ {
+  "task_id": "Mbpp/769",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/771",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": true,
+  "first_reason_final": null,
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/780",
+  "two_a": false,
+  "quoted": null,
+  "quoted_status": null,
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/787",
+  "two_a": true,
+  "quoted": 4,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/790",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/792",
+  "two_a": true,
+  "quoted": 15,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/794",
+  "two_a": true,
+  "quoted": 3,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/800",
+  "two_a": true,
+  "quoted": 16,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ },
+ {
+  "task_id": "Mbpp/806",
+  "two_a": true,
+  "quoted": 7,
+  "quoted_status": "wrong_output",
+  "first_passes_under_final_scoring": false,
+  "first_reason_final": "wrong_output",
+  "error": null
+ }
+]

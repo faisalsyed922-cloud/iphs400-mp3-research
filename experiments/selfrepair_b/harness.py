@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-from mbpp_scorer import score_program
+from mbpp_scorer import score_program, run_outcomes
 
 MODEL = "claude-haiku-5-5"
 MAX_TOKENS = 1024
@@ -28,6 +28,7 @@ PRICE_OUT_PER_TOK = 0.50 / 1_000_000
 INSTR = "Return only the code in a single ```python block."
 PLACEBO = "Your solution failed the tests. Write a corrected, different solution."
 PASSED_EXAMPLES = "Your solution passed the example assertions but failed the full test suite."
+QUOTED_OK = "Your solution produced the expected output on the quoted input but failed the full test suite."
 
 
 class BudgetExceeded(Exception):
@@ -148,6 +149,25 @@ def original_feedback(code, task):
     return f"The assertion `{fb['line']}` failed."
 
 
+def quoted_input_feedback(code, task, q):
+    """Section 2a feedback for arm A: the quoted plus input q, with the previous program's output and the expected output.
+    Uses one scoring input (q), which is excluded from scoring for this task in every arm."""
+    r = run_outcomes(code, task, only=q)
+    if "outcomes" not in r:
+        return "The code did not produce a result on the quoted example input."
+    o = r["outcomes"][0]
+    if o["status"] == "ok":
+        return QUOTED_OK
+    args = list(task["base_input"]) + list(task["plus_input"])
+    args = args[q]
+    call = f"{task['entry_point']}(" + ", ".join(repr(x) for x in args) + ")"
+    if o["status"] == "timeout":
+        return f"The call {call} did not finish within 10 seconds. The expected value is {o['expected']}."
+    if o["status"] == "wrong_output":
+        return f"The call {call} returned {o['got']}, but the expected value is {o['expected']}."
+    return f"The call {call} raised {o['status'].split(':', 1)[-1]}. The expected value is {o['expected']}."
+
+
 def anthropic_call(prompt, temperature):
     """Real Messages API call. Imported lazily so unit tests never touch the network."""
     import anthropic
@@ -166,7 +186,7 @@ def model_attempt(task, arm, attempt, prev_code, feedback, temperature, call_mod
     text, tin, tout = call_model(prompt, temperature)
     budget.record(tin, tout)
     code = extract_code(text)
-    score = score_program(code, task)
+    score = score_program(code, task, exclude=task.get("exclude"))  # section 2a: quoted input excluded
     return {
         "arm": arm, "attempt": attempt, "temperature": temperature,
         "input_tokens": tin, "output_tokens": tout,
@@ -184,7 +204,10 @@ def solve_with_retries(task, arm, first, call_model, budget, max_retries=2):
             break
         prev_code = attempts[-1]["code"]
         if arm == "A":
-            fb = original_feedback(prev_code, task)
+            if task.get("quoted") is not None:  # section 2a task
+                fb = quoted_input_feedback(prev_code, task, task["quoted"])
+            else:
+                fb = original_feedback(prev_code, task)
             r = model_attempt(task, "A", k + 1, prev_code, fb, T_RETRY, call_model, budget)
         elif arm == "B":
             r = model_attempt(task, "B", k + 1, None, None, T_RETRY, call_model, budget)
