@@ -6,9 +6,9 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 |---|---|---|
 | F1.1 | PASS | paper/main.tex and paper/references.bib exist |
 | F1.2 | PASS | paper/main.pdf exists and main.tex rebuilds: `tectonic main.tex` exit 0 |
-| F1.3 | FAIL | the PDF has None pages (4 to 10 required) |
+| F1.3 | PASS | the PDF has 6 pages (4 to 10 required) |
 | F1.4 | PASS | abstract 204 words (250 at most); missing sections: none |
-| F1.5 | PASS | placeholder marks in the LaTeX source: none |
+| F1.5 | PASS | placeholder marks in the PDF text: none |
 | F1.6 | PASS | 2 table or figure environment(s) with a caption |
 | F2.1 | PASS | raw result rows named in REPORT facts: results/run-B/stage1_calls.jsonl, results/run-B/arms_calls.jsonl (709 rows; 30 at least) |
 | F2.2 | HUMAN | the baseline arm implements the base paper's mechanism, and the paper names the base-paper section |
@@ -33,12 +33,12 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | T2.4 | PASS | 15 of 16 replies have 25 words or more (half at least) |
 | T2.5 | PASS | 15 replies set a call budget for the next step (2 at least) |
 | T2.6 | PASS | 12 replies name, in backticks, a file that exists in the repository (3 at least) |
-| T3.1 | FAIL | 0 reviewer reply file(s) under review-stage/ or .aris/traces/ |
+| T3.1 | PASS | 2 reviewer reply file(s) under review-stage/ or .aris/traces/ |
 | T3.2 | HUMAN | REPORT section 4 or the review file quotes one reviewer criticism from the raw reply |
 | T3.3 | HUMAN | its disposition (fixed, accepted as a limitation, or rejected with a reason) is visible in a file or the paper |
 | T4.1 | PASS | turns sent in bypassPermissions mode: 0 (0 required) |
 | T4.2 | PASS | refine-logs/EXPERIMENT_PLAN.md: missing nothing |
-| T4.3 | FAIL | usage ledger rows missing for session(s): 153a068c, 2b9b370a, 4807c1b9 |
+| T4.3 | PASS | usage ledger rows missing for session(s): none |
 | D1.1 | PASS | 6 references are both in references.bib and cited in main.tex (5 at least) |
 | D1.2 | PASS | cited but not in the .bib: none; in the .bib but never cited: none |
 | D1.3 | PASS | at most one reference with a metadata mismatch. mismatches: none; left for the instructor: none |
@@ -84,7 +84,7 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | R1.3 | PASS | unfilled template fields (<<...>>) left: 0 |
 | R1.4 | PASS | 19 of 19 file pointers in REPORT.md resolve (10 pointers at least, 90% at least) |
 | R1.5 | PASS | pointers that do not resolve: none |
-| R2.1 | FAIL | fact 'paper pages': REPORT says '6'; the files say None |
+| R2.1 | PASS | fact 'paper pages': REPORT says '6'; the files say 6 |
 | R2.2 | PASS | fact 'references cited': REPORT says '6'; the files say 6 |
 | R2.3 | PASS | fact 'transcript sessions': REPORT says '10'; the files say 10 |
 | R2.4 | PASS | fact 'replies to the agent': REPORT says '16'; the files say 16 |
@@ -101,8 +101,8 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | R5.3 | HUMAN | one number from the abstract is traced: value, raw file, formula |
 | R5.4 | HUMAN | the instructor's recomputation of that number from the raw file matches |
 | R6.1 | PASS | 'At the start': the quotation (8 words or more) is in the file named (transcripts/153a068c-fb0f-410f-ad68-0ec075b03113.jsonl) |
-| R6.2 | FAIL | 'Turning point': the quotation (8 words or more) is in the file named (results/run-B/arms_summary.md) |
+| R6.2 | PASS | 'Turning point': the quotation (8 words or more) is in the file named (results/run-B/arms_summary.md) |
 | R6.3 | HUMAN | what changed in your thinking is stated and follows from the turning point you quote |
 | R6.4 | HUMAN | one concrete thing you would do differently next time |
 
-Script checks: 50 PASS, 6 FAIL, 0 SKIP of 56. Human checks: 44. Total checks: 100 (one point each).
+Script checks: 55 PASS, 1 FAIL, 0 SKIP of 56. Human checks: 44. Total checks: 100 (one point each).
