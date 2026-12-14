@@ -1,2 +1,2 @@
 date,session_id,stage,model,minutes,spend_before_usd,spend_after_usd,stop_or_reset,notes
-2026-12-13,4807c1b9,ARIS install and reviewer test,claude-haiku-5-5,5,20.00,19.98,none,reviewer session a4cda36f answered on claude-sonnet-5-5
+2026-12-13,43e235d0,ARIS install and reviewer test,claude-haiku-5-5,5,20.00,19.98,none,reviewer session a4cda36f answered on claude-sonnet-5-5
