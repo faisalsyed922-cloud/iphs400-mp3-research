@@ -39,7 +39,7 @@ All arms share one first attempt per task (API default decoding, see §3a). Only
 **2a. Section 2a tasks: option 2 (decided, v3).** A §2a task passes every original MBPP assertion but fails the full MBPP+ suite. The first design gave arm A only a generic sentence on these tasks. Stage 1 showed 53 of 65 failures are §2a, so arm A would have been a placebo for most of the experiment. The user therefore chose option 2:
 - Arm A receives the first failing PLUS-test input q of the Stage-1 program, with the expected and actual output (or the timeout, or the exception).
 - q is excluded from scoring for that task in all three arms, including the shared first attempt, which is re-scored with q excluded.
-- **Reasoning (documented per the user's request).** 2604.10508 §9 (Threats to validity, verified in the HTML text) states: "Feedback quotes failing inputs drawn from the same suite used for scoring," and "any leakage would inflate the condition that lost." In that paper, the losing arm was self-repair. Our leak gives arm A information from the scoring suite, so any leak biases the comparison toward A. If blind resampling (B) still matches or beats A under this bias, the conclusion for B is conservative. Limit of the argument: the leak is assumed to help A, not measured. The exclusion removes q from A's score, but the revealed behaviour may still help A on other inputs, and that direction also favours A.
+- **Reasoning (documented per the user's request).** 2604.10508 §9 (Threats to validity, verified in the HTML text) states: "Feedback quotes failing inputs drawn from the same suite used for scoring," and "any leakage would inflate the condition that lost." In that paper, the losing arm was self-repair. Our design gives arm A held-out information from the scoring suite, so any such information biases the comparison toward A. If blind resampling (B) still matches or beats A under this bias, the conclusion for B is conservative. Limit of the argument: the held-out information is assumed to help A, not measured. The exclusion removes q from A's score, but the revealed behaviour may still help A on other inputs, and that direction also favours A.
 - **Answer to the question "does every §2a task keep a plus test after exclusion?"** Yes. The minimum is 100 plus inputs after excluding one (from 101 before). Three further facts matter:
   - Mbpp/294, /622 and /771 have only one failing input in the Stage-1 program, and it is a plus input. Once q is excluded, the Stage-1 program passes every remaining input. These three tasks are solved at attempt 1 in all arms, so no arm can differ on them. They stay in the 65-task set.
   - Mbpp/126, /300 and /765 time out on q or nearby inputs. Mbpp/765 needed a longer total limit (1,500 s) to attribute its outcomes. After excluding q it still fails (10 other inputs time out), so it remains a failure.
@@ -142,7 +142,7 @@ Let p1 = first-attempt pass rate on MBPP+ (378 tasks, default decoding), and F =
 - The 95% interval on the task-count difference is about ±1.96·√d, where d is the number of discordant pairs. Keeping it within ±3 tasks needs d ≤ 2. Realistic disagreement is far higher. At F = 40 with 30% discordance (d = 12) the interval is about ±7 tasks.
 - So the answer is: no realistic number of failing tasks resolves a 2–3 task difference. The study can detect differences of about 6 tasks or more, and only when disagreement is mostly one-sided.
 
-**Decision rule on the paired failing set (S1 and S2).** Paired CI for the rate difference (exact McNemar counts; Newcombe paired interval; implementation [VERIFY against a reference before the run]).
+**Decision rule on the paired failing set (S1 and S2).** Paired CI for the rate difference: percentile bootstrap over tasks, B = 20,000, seed 0 (`experiments/selfrepair_b/ci_methods.py`). Verified against exact enumeration on a toy set and against the analytic bootstrap SD on the real data (`results/run-B/ci_verification.md`). The earlier Wilson-on-discordant-split interval is superseded (see §12c). Exact McNemar p-values are reported alongside.
 
 | Classification | Condition on the 95% CI for (B − A) | Reading |
 |---|---|---|
@@ -206,7 +206,7 @@ Unit tests (`experiments/selfrepair_b/test_harness.py`, mock model, no API calls
 ## 10. Alternative explanations to rule out or report
 
 1. **Token budget (not matched):** report tokens per arm. A token-matched comparison is post hoc, if any.
-2. **Feedback leakage:** feedback uses only original MBPP asserts. Placebo C tests whether being told the attempt was wrong explains any gain. The 2a fallback reveals no test values.
+2. **Held-out information in arm A:** for ordinary failures, feedback uses only the original MBPP asserts. For §2a tasks, arm A receives one held-out plus input and its expected output (§2a, §12c). Placebo C tests whether being told the attempt was wrong explains any gain, but C is not content-free (§12c).
 3. **Ceiling or floor:** handled by S0.
 4. **Contamination:** MBPP+ may be in Haiku's training data [VERIFY]. This cannot be controlled, and it is a stated limitation.
 5. **Shared failing set:** the failing set comes from the same first attempt in every arm, so it does not bias the arm comparison.
@@ -232,12 +232,55 @@ Unit tests (`experiments/selfrepair_b/test_harness.py`, mock model, no API calls
 - **§2a tasks among the 65 failures: 53.** These pass every original MBPP assertion and fail the full suite. Arm A on them receives only the generic sentence. In a random 40 this is about 33.
 - Implication for the H1 comparison: most of the self-repair arm would be a placebo-style line. This needs a decision before any arm runs (see the report).
 
+## 12c. Results of the retry arms, CI correction, and interpretation (v3, executed)
+
+**Calls.** Arms: 327 Haiku calls. Reruns: 1 lost (failed first attempt, result not logged, cost about $0.0001) and 8 logged, against the 9 approved. Total spend about $0.090. No reviewer calls.
+
+**Results (65 tasks, same tasks in every arm).**
+
+| Arm | Solved within 3 attempts | Retries near-identical to previous attempt |
+|---|---|---|
+| A, self-repair | 34 | 12/95 (13%) |
+| B, blind resampling | 8 | 57/119 (48%) |
+| C, placebo | 17 | 6/113 (5%) |
+
+Paired differences, bootstrap CI, exact McNemar p:
+- B − A: −40.0 pp (−52.3 to −27.7); discordant 1 B-only, 27 A-only; p < 0.001.
+- B − C: −13.8 pp (−24.6 to −3.1); discordant 3 and 12; p = 0.035.
+- A − C: +26.2 pp (+12.3 to +40.0); discordant 21 and 4; p < 0.001.
+- §2a split: A − C is +30.2 pp (+15.1 to +45.3) on 53 tasks, and +8.3 pp (−25.0 to +41.7) on 12 non-2a tasks.
+
+**CI correction (raised at review).**
+- *Method used before:* a Wilson interval on the discordant split p = b/m, mapped to D = (2p − 1)·m/N. It conditions on the discordant count m and ignores its uncertainty.
+- *Why the interval touched the estimate:* in the §2a set for B − A, b = 0 and c = 24. Every discordant pair goes one way, so p̂ = 0, and the mapped lower bound is exactly −m/N, the point estimate. This is a consequence of conditioning, not a data error. Confirmed by closed form (`results/run-B/ci_verification.md`, check 3).
+- *Method now used:* percentile bootstrap over tasks, which does not condition on m. Checked against exact enumeration of all 6^6 resamples for a 6-task toy set (SD and percentiles agree), and against the analytic bootstrap SD on the real data (agreement within 0.1 pp). For B − A, the analytic SD is 6.45 pp, and ±1.96 SD gives −52.6 to −27.4, matching the bootstrap CI.
+- *Superseded CIs* are kept in `arms_summary.md` for transparency. They are not reported as primary.
+- The McNemar p-values are exact and unchanged.
+
+**Reruns and H1.** The eight reruns gave the same pass/fail result as the original attempt-3 calls, including Mbpp/558, which still passes. Mbpp/748 was not rerun, because the cap stopped the loop before its call. If it now passed, A would move from 34 to 35, B − A would be −41.5 pp, and the classification would not change.
+
+**H1 classification.** REFUTED under the pre-registered rule: the upper bound of the bootstrap CI for B − A (−27.7) is below 0. The reruns do not change this.
+
+**Interpretation of arm A's advantage (revised after review).**
+- The advantage is concentrated in the 53 §2a tasks. On those, A solved 29 and B solved 5. On the 12 non-2a tasks, A, B and C solved 5, 3 and 4. That subset is too small to show any difference.
+- Attributed to information about intended behaviour in an edge case: the expected output of a held-out plus input, which blind resampling never receives. This is the purpose of execution feedback.
+- **Scope limit.** The information comes from the scoring suite, so it is held-out test feedback. Ordinary deployment does not have access to held-out tests. The result therefore says something about held-out test feedback in this design. It does not show that visible execution feedback helps in general.
+- The bias direction still holds: any scoring-suite information favours A (2604.10508 §9, verified: "any leakage would inflate the condition that lost"). This design does not separate that information from the repair mechanism.
+- **Working hypothesis, not a finding.** Stronger models' remaining MBPP+ failures may largely be misunderstandings of the specification, which execution feedback corrects and blind resampling does not. Evidence so far: the 53 §2a programs pass the original example assertions but fail a held-out input, and the held-out expected output shows the intended behaviour. This comes from one model, one benchmark, and 53 tasks. It is untested.
+
+**Limitation: placebo wording.** Arm C's sentence "Your solution failed the tests. Write a corrected, different solution." is not content-free. The word "different" is an instruction, unlike the content-free notice in 2606.31511. This may have contributed to C solving more than B, and to C's low near-identical rate (5%). The C − B result therefore cannot be read as the effect of showing the failed program alone.
+
+**Limitation: blind resampling under default decoding.** 48% of B's retries are near-identical to the previous attempt (57/119). Under default decoding B largely repeats its own program. B is therefore not a faithful test of blind resampling as the paper runs it (greedy first attempt, temperature 0.8 retries). The H1 refutation holds for this implementation, not for blind resampling in general. This is the decoding limitation of §3b, and it must be reported with the result.
+
+**Harness fix, documented.** The load-error bug is fixed: `quoted_input_feedback` now reports the load error. It affected 9 arm-A attempt-3 calls. The reruns are in `arms_calls_rerun.jsonl` and supersede the original rows in the analysis. The original rows are kept.
+
 ## 13. Unverified items
 
 - evalplus version pin in `uv.lock`, and the dataset release [VERIFY].
 - Whether the API accepts a sampling seed for Haiku 5.5 [VERIFY].
 - Whether the +30% tokenizer allowance applies to Haiku 5.5 [VERIFY].
-- Paired CI implementation [VERIFY against a reference].
+- Newcombe (1998) method 10 for paired proportions was not implemented, and its formulas were not verified here. The bootstrap is used instead.
 - Contamination of MBPP+ in Haiku's training data [VERIFY].
+- Whether the 2606.31511 placebo wording is content-free as described in the paper [VERIFY on the full text].
 - 2606.31511 beyond the first 100K characters [VERIFY].
 - 2604.10508 feedback content for assertion failures [VERIFY].

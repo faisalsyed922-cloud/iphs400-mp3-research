@@ -1,115 +1,109 @@
-"""Analysis of Run B retry arms (no model calls). Reads results/run-B/arms_setup.json, arms_calls.jsonl.
-Writes results/run-B/arms_summary.md.
-
-Paired difference X - Y on a task set S (N tasks): b = tasks solved by X only, c = by Y only, m = b + c.
-D = (b - c) / N. Exact two-sided McNemar p for b vs c. CI for D: Wilson 95% on p = b/m, mapped to (2p - 1) * m / N.
-That is an approximation (Wilson on the discordant split), not an exact CI for D [VERIFY against a reference].
-"""
-import json, math, pathlib
+"""Run B arm analysis (no model calls). Reads arms_data.load(); writes results/run-B/arms_summary.md.
+CIs: percentile bootstrap over tasks (ci_methods.boot_ci), B = 20000, seed 0 (primary).
+Superseded Wilson-on-discordant-split CI is listed for transparency only. McNemar p-values are exact (binomial)."""
+import math, pathlib, sys
 from math import comb
-ROOT = pathlib.Path(__file__).resolve().parents[2] / "results" / "run-B"
-setup = {s["task_id"]: s for s in json.load(open(ROOT / "arms_setup.json"))}
-rows = [json.loads(l) for l in open(ROOT / "arms_calls.jsonl")]
-summary = next((r for r in rows if r.get("summary")), {})
-attempts = [r for r in rows if "arm" in r and r["arm"] in ("A", "B", "C")]
-solved_at_1 = {r["task_id"] for r in rows if r.get("solved_at_1")}
-tids = sorted(setup, key=lambda s: int(s.split("/")[1]))
-N_ALL = len(tids)
-two_a = {t for t in tids if setup[t]["two_a"]}
-non2a = set(tids) - two_a
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import arms_data as AD
+import ci_methods as M
+D = AD.load()
+ROOT = AD.ROOT
 
-def solved(arm, tid):
-    if tid in solved_at_1:
-        return True
-    return any(a["passed"] for a in attempts if a["arm"] == arm and a["task_id"] == tid)
-
-S = {arm: {t: solved(arm, t) for t in tids} for arm in "ABC"}
-
-def wilson(k, n, z=1.96):
-    if n == 0:
-        return (0.0, 1.0)
-    p = k / n; d = 1 + z * z / n
-    c = (p + z * z / (2 * n)) / d
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return (c - h, c + h)
 
 def mcnemar_p(b, c):
-    n = b + c
-    if n == 0:
+    m = b + c
+    if m == 0:
         return 1.0
     k = min(b, c)
-    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+    return min(1.0, 2 * sum(comb(m, i) for i in range(k + 1)) / 2 ** m)
 
-def paired(X, Y, subset):
-    tasks = sorted(subset, key=lambda s: int(s.split("/")[1]))
+
+def compare(X, Y, subset):
+    tasks, d = AD.diffs(D, X, Y, subset)
     N = len(tasks)
-    b = sum(1 for t in tasks if S[X][t] and not S[Y][t])
-    c = sum(1 for t in tasks if S[Y][t] and not S[X][t])
-    m = b + c
-    D = (b - c) / N
-    if m == 0:
-        lo = hi = 0.0
-    else:
-        plo, phi = wilson(b, m)
-        lo, hi = (2 * plo - 1) * m / N, (2 * phi - 1) * m / N
-    return {"N": N, "X_solved": sum(S[X][t] for t in tasks), "Y_solved": sum(S[Y][t] for t in tasks),
-            "b": b, "c": c, "D_pp": 100 * D, "lo_pp": 100 * lo, "hi_pp": 100 * hi, "p": mcnemar_p(b, c)}
+    b = sum(1 for x in d if x == 1)
+    c = sum(1 for x in d if x == -1)
+    point, lo, hi = M.boot_ci(d, B=20000, seed=0)
+    _, slo, shi = M.wilson_mapped(d)
+    return {"N": N, "X": sum(1 for t in tasks if D["S"][X][t]), "Y": sum(1 for t in tasks if D["S"][Y][t]),
+            "b": b, "c": c, "point": point, "lo": lo, "hi": hi, "sd": M.boot_sd_analytic(d),
+            "p": mcnemar_p(b, c), "sup_lo": slo, "sup_hi": shi}
+
 
 def fmt(r, X, Y):
-    return (f"{X} vs {Y}: N={r['N']}; {X} solved {r['X_solved']}, {Y} solved {r['Y_solved']}; "
-            f"discordant {X}-only {r['b']}, {Y}-only {r['c']}; difference {X}-{Y} = {r['D_pp']:+.1f} pp, "
-            f"95% CI {r['lo_pp']:+.1f} to {r['hi_pp']:+.1f} pp; exact McNemar p = {r['p']:.3f}")
+    p = "p < 0.001" if r["p"] < 0.001 else f"p = {r['p']:.3f}"
+    return (f"{X} vs {Y} (N={r['N']}): {X} solved {r['X']}, {Y} solved {r['Y']}; discordant {X}-only {r['b']}, {Y}-only {r['c']}; "
+            f"difference {X}-{Y} = {r['point']:+.1f} pp, 95% bootstrap CI {r['lo']:+.1f} to {r['hi']:+.1f} pp; exact McNemar {p}")
+
 
 def h1(r):
-    if r["lo_pp"] > -10:
-        if r["hi_pp"] < 0:
-            return "REFUTED (upper bound below 0)"
-        return "SUPPORTED as non-inferior at 10 pp (lower bound above -10)"
-    if r["hi_pp"] < 0:
+    if r["hi"] < 0:
         return "REFUTED (upper bound below 0)"
+    if r["lo"] > -10:
+        return "SUPPORTED as non-inferior at the 10 pp margin (lower bound above -10 pp)"
     return "INCONCLUSIVE"
 
-lines = ["# Run B retry arms: summary\n",
-         "Same 65 tasks in every arm. Solved = any attempt in the arm passes under final scoring, or the shared first attempt passes.\n",
-         f"- Haiku calls used in arms: {summary.get('calls')} of 390. Spend ${summary.get('usd', 0):.4f}. Error: {summary.get('error') or 'none'}.",
-         f"- Tasks: {N_ALL} (section 2a: {len(two_a)}; non-2a: {len(non2a)}). Solved at attempt 1 under final scoring: {len(solved_at_1)}.",
-         ""]
-lines.append("## Per-arm\n")
-lines.append("| arm | solved (of 65) | retries | retries near-identical (ratio ≥ 0.95 or identical) | mean ratio | input tokens | output tokens |")
-lines.append("|---|---|---|---|---|---|---|")
+
+tids = D["tids"]; two_a = D["two_a"]; non2a = D["non2a"]
+atts = D["attempts"]
+arm_stats = {}
 for arm in "ABC":
-    rs = [a for a in attempts if a["arm"] == arm]
+    rs = [a for a in atts if a["arm"] == arm]
     n_near = sum(1 for a in rs if a["near_identical"])
-    mean_ratio = (sum(a["ratio"] for a in rs) / len(rs)) if rs else float("nan")
-    lines.append(f"| {arm} | {sum(S[arm].values())} | {len(rs)} | {n_near}/{len(rs)} ({(100*n_near/len(rs)) if rs else 0:.0f}%) | {mean_ratio:.3f} | "
-                 f"{sum(a.get('input_tokens', 0) for a in rs)} | {sum(a.get('output_tokens', 0) for a in rs)} |")
-lines.append("")
-lines.append("Token columns are not logged in arms_calls.jsonl; see note below.\n")
+    arm_stats[arm] = (sum(D["S"][arm].values()), len(rs), n_near, sum(a["ratio"] for a in rs) / len(rs))
 
-lines.append("## Paired comparisons\n")
-pairs = [("B", "A"), ("B", "C"), ("A", "C")]
-res_all = {}
-for X, Y in pairs:
-    r = paired(X, Y, set(tids)); res_all[(X, Y)] = r
-    lines.append(f"- All 65: {fmt(r, X, Y)}")
-lines.append("")
-lines.append("### Section 2a reporting (user decision): A vs C with and without 2a tasks\n")
-r_no2a = paired("A", "C", non2a)
-lines.append(f"- Without the 53 section 2a tasks (non-2a only): {fmt(r_no2a, 'A', 'C')}")
-r_2a_only = paired("A", "C", two_a)
-lines.append(f"- Section 2a tasks only: {fmt(r_2a_only, 'A', 'C')}")
-lines.append(f"- All 65: {fmt(res_all[('A','C')], 'A', 'C')}")
-lines.append("")
-lines.append("### B vs A also split by section 2a\n")
-lines.append(f"- Without 2a: {fmt(paired('B', 'A', non2a), 'B', 'A')}")
-lines.append(f"- 2a only: {fmt(paired('B', 'A', two_a), 'B', 'A')}")
-lines.append("")
-r_h1 = res_all[("B", "A")]
-lines.append(f"## H1 classification (B vs A, all 65, margin -10 pp)\n\n**{h1(r_h1)}**\n")
-lines.append(f"Discordant-pair count for B vs A: {r_h1['b']} + {r_h1['c']} = {r_h1['b'] + r_h1['c']}.\n")
+L = []
+L.append("# Run B retry arms: summary\n")
+L.append("Same 65 tasks in every arm. Solved = the shared first attempt passes under final scoring, or any attempt in that arm passes.\n")
+L.append(f"- Haiku calls in arms: {D['arms_summary'].get('calls')} (original run; 1 more call from a failed rerun attempt was not logged). "
+         f"Reruns: {D['rerun_summary'].get('calls')} (cap 9 approved: 1 lost, 8 logged). Spend: ${D['arms_summary'].get('usd', 0) + D['rerun_summary'].get('usd', 0):.4f}.")
+L.append(f"- Error stops: arms {D['arms_summary'].get('error') or 'none'}; reruns {D['rerun_summary'].get('error') or 'none'}.")
+L.append(f"- Tasks: {len(tids)} (section 2a: {len(two_a)}; non-2a: {len(non2a)}). Solved at attempt 1 under final scoring: {len(D['solved_at_1'])}.")
+L.append(f"- Reruns superseding original rows: {len(D['superseded'])} (see table below). Mbpp/748 was not rerun (cap).\n")
 
-# near-identical proportion among retries, plus identical-to-previous check
-lines.append("## Note on token counts\n")
-lines.append("Per-attempt token usage is in the raw rows of arms_calls.jsonl when present; see the per-call cost in the summary row.\n")
-(ROOT / "arms_summary.md").write_text("\n".join(lines) + "\n")
-print("\n".join(lines))
+L.append("## Per arm\n")
+L.append("| arm | solved (of 65) | retries | near-identical retries (ratio ≥ 0.95 or identical) | mean similarity ratio |")
+L.append("|---|---|---|---|---|")
+for arm in "ABC":
+    s, nr, nn, mr = arm_stats[arm]
+    L.append(f"| {arm} | {s} | {nr} | {nn}/{nr} ({100*nn/nr:.0f}%) | {mr:.3f} |")
+L.append("")
+tok = {arm: (sum(a.get("input_tokens", 0) for a in atts if a["arm"] == arm),
+             sum(a.get("output_tokens", 0) for a in atts if a["arm"] == arm)) for arm in "ABC"}
+L.append("Tokens per arm (input / output, all logged attempts): " + "; ".join(f"{arm} {tok[arm][0]} / {tok[arm][1]}" for arm in "ABC") + ".\n")
+
+L.append("## Paired comparisons (primary CI: percentile bootstrap over tasks)\n")
+res = {}
+for X, Y in [("B", "A"), ("B", "C"), ("A", "C")]:
+    res[(X, Y)] = compare(X, Y, set(tids))
+    L.append(f"- All 65: {fmt(res[(X, Y)], X, Y)}")
+L.append("")
+L.append("### Section 2a split (A vs C is the user-requested split)\n")
+L.append(f"- Without 2a (12 tasks): {fmt(compare('A', 'C', non2a), 'A', 'C')}")
+L.append(f"- 2a only (53 tasks): {fmt(compare('A', 'C', two_a), 'A', 'C')}")
+L.append(f"- Without 2a (12 tasks), B vs A: {fmt(compare('B', 'A', non2a), 'B', 'A')}")
+L.append(f"- 2a only (53 tasks), B vs A: {fmt(compare('B', 'A', two_a), 'B', 'A')}")
+L.append("")
+r = res[("B", "A")]
+L.append(f"## H1 classification (B vs A, all 65, bootstrap CI, margin -10 pp)\n\n**{h1(r)}**\n")
+L.append(f"Discordant pairs for B vs A: {r['b']} B-only, {r['c']} A-only.\n")
+
+L.append("## Superseded CI method (Wilson on the discordant split, conditional on m), for transparency only\n")
+L.append("| comparison | point (pp) | superseded CI (pp) | bootstrap CI (pp) |")
+L.append("|---|---|---|---|")
+for X, Y in [("B", "A"), ("B", "C"), ("A", "C")]:
+    r = res[(X, Y)]
+    L.append(f"| {X} − {Y} | {r['point']:+.1f} | {r['sup_lo']:+.1f} to {r['sup_hi']:+.1f} | {r['lo']:+.1f} to {r['hi']:+.1f} |")
+L.append("")
+
+L.append("## Reruns (superseded rows: arm A attempt 3 with the load-error feedback bug)\n")
+L.append("| task | original passed | rerun passed | rerun reason |")
+L.append("|---|---|---|---|")
+rer = {(a["task_id"], a["arm"], a["attempt"]): a for a in atts if a.get("rerun")}
+for s_ in D["superseded"]:
+    rr = rer[(s_["task_id"], s_["arm"], s_["attempt"])]
+    L.append(f"| {s_['task_id']} | {s_['original_passed']} | {rr['passed']} | {rr['reason']} |")
+L.append("")
+(ROOT / "arms_summary.md").write_text("\n".join(L) + "\n")
+print("\n".join(L))

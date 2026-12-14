@@ -273,7 +273,7 @@ Models: claude-haiku-5-5. Run A (AUTO_PROCEED: true). Records 153.
 
 ## `45ee186b-8b21-4073-b267-2fec5aaa83b2.jsonl`
 
-Models: claude-haiku-5-5. Records 1096.
+Models: claude-haiku-5-5. Records 1254.
 
 ### Turn 1 (command; record 6; 2026-12-14T02:26:43; 65 words)
 
@@ -427,6 +427,50 @@ budget until the next gate: a maximum of 390 haiku calls and 0 reviewer calls.
 </pasted_content id="70e0">
 
 ### Turn 8 (command; record 1094; 2026-12-14T20:40:03; 3 words)
+
+<command-name>/copy</command-name>
+            <command-message>copy</command-message>
+            <command-args></command-args>
+
+**Agent, before turn 9** (end of its message):
+
+> m, D.** Self-repair with the generic §2a sentence on the 53 tasks, as in the original design. This would separate the leak from repair. It needs up to about 106 calls and a new approval.
+> 3. **Report as is,** with both confounds stated. I would not describe the outcome as evidence about blind resampling versus self-repair.
+> 
+> My recommendation is 1 and 2 together. Both are needed before any claim about the mechanism.
+> 
+> The plan (`refine-logs/EXPERIMENT_PLAN.md`, v3) records the §2a reasoning, the verified §9 quotation, the 65-task set and the 390-call cap. The code is in `experiments/selfrepair_b/`: `prepare_arms.py`, `fix_765.py`, `run_arms.py`, `analyze_arms.py`.
+> 
+> [[GATE: arms results review]]
+
+### Turn 9 (reply; record 1098; 2026-12-14T20:42:52; 576 words)
+
+<pasted_content id="70e0">
+i went through `results/run-B/arms_summary.md` and double-checked the main result myself. arm a solved 34 of the 65 tasks, while arm b solved 8, so (8 - 34)/65 = -40.0 pp. the discordant pairs (27 a-only and 1 b-only) are consistent with that result.
+
+however, something looks off with the confidence intervals. for b vs a on the section 2a tasks alone, the difference is -45.3 pp, but the 95% ci is -45.3 to -32.8, meaning the point estimate is sitting exactly on its own lower bound. the interval for all 65 tasks (-42.5 to -27.8 around -40.0) also seems unusually asymmetric. considering that the paired ci was marked [VERIFY] in the plan, i want you to investigate what's causing this, identify the statistical method being used, check it against a reference implementation, and recalculate every confidence interval before we report any of them. the mcnemar p-values can stay as they are.
+
+as for the two options:
+
+- option 1: yes, fix the load-error message and rerun the 9 affected attempts.
+- option 2: no, i don't think adding another arm is necessary. arm d would essentially give the model its failed program and a generic message saying it failed the tests, which is pretty much what arm c already does. the comparison between a and c already tells us what the actual feedback adds.
+
+i also disagree with characterizing arm a's advantage as a leak. we're excluding the quoted input from scoring, so what arm a is receiving is information about the intended behavior of the program in an edge case. that's essentially the purpose of execution feedback in the first place.
+
+the results seem to support this interpretation. across the 12 non-2a tasks, there's very little difference between the arms (a solved 5, c solved 4, and b solved 3). most of arm a's advantage comes from the section 2a tasks, where haiku appears to have misunderstood what the problem was asking for. rather than framing this as leakage, i want to frame it as a point about the scope of our findings: stronger models' remaining failures on mbpp+ may largely come from misunderstandings of the problem specifications, and execution feedback provides information that blind resampling doesn't.
+
+another thing that stood out to me was the wording of the placebo prompt. it tells the model to "write a corrected, different solution." the word "different" is itself an instruction, rather than the content-free notice used in the original paper. considering that arm c had a near-identical retry rate of 5% compared to arm b's 48%, it's possible that this wording contributed to c outperforming b. make sure we acknowledge this as a limitation, along with arm b's high proportion of near-identical retries under default decoding.
+
+also, the note saying that tokens aren't logged appears directly below a table containing token counts. fix that inconsistency.
+
+one question i have: after rerunning the 9 affected attempts, do any of the arms' solved counts change, and does that change how we classify the result of h1?
+
+**DECISION: MODIFY** — i approve option 1 and the confidence interval fix, but reject option 2. update `refine-logs/EXPERIMENT_PLAN.md` with the verified confidence interval method, the limitation regarding the placebo wording, and the revised interpretation of arm a's advantage. once that's done, stop at the review gate and report the updated results.
+
+budget until the next gate: a maximum of 9 haiku calls for the reruns and 0 reviewer calls.
+</pasted_content id="70e0">
+
+### Turn 10 (command; record 1252; 2026-12-14T20:51:26; 3 words)
 
 <command-name>/copy</command-name>
             <command-message>copy</command-message>

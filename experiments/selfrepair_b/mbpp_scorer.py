@@ -125,7 +125,7 @@ try:
     canon = load(CANON)
     cand = load(CAND)
 except BaseException as e:
-    print("__OUT__" + json.dumps({{"load_error": type(e).__name__}})); sys.exit(0)
+    print("__OUT__" + json.dumps({{"load_error": type(e).__name__, "load_msg": str(e)[:200]}})); sys.exit(0)
 
 res = []
 idx = range(len(INPUTS)) if ONLY is None else [ONLY]

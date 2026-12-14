@@ -153,6 +153,8 @@ def quoted_input_feedback(code, task, q):
     """Section 2a feedback for arm A: the quoted plus input q, with the previous program's output and the expected output.
     Uses one scoring input (q), which is excluded from scoring for this task in every arm."""
     r = run_outcomes(code, task, only=q)
+    if "load_error" in r:
+        return f"The code failed to load: {r['load_error']}: {r.get('load_msg', '')}."
     if "outcomes" not in r:
         return "The code did not produce a result on the quoted example input."
     o = r["outcomes"][0]
