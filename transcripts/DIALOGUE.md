@@ -273,7 +273,7 @@ Models: claude-haiku-5-5. Run A (AUTO_PROCEED: true). Records 153.
 
 ## `45ee186b-8b21-4073-b267-2fec5aaa83b2.jsonl`
 
-Models: claude-haiku-5-5. Records 1329.
+Models: claude-haiku-5-5. Records 1425.
 
 ### Turn 1 (command; record 6; 2026-12-14T02:26:43; 65 words)
 
@@ -512,4 +512,58 @@ budget until the next gate: a maximum of 1 haiku call and 1 reviewer call.
 <command-name>/copy</command-name>
             <command-message>copy</command-message>
             <command-args></command-args>
+
+**Agent, before turn 13** (end of its message):
+
+> cted an arm D earlier, partly on the grounds that it would duplicate C. A0 would differ from C only in the feedback sentence, so the question is different, but you should decide whether it is worth the calls. It is not run.
+> 
+> **Decision needed.** Should I run A0 (about 124 Haiku calls, under $0.05, needs a new approval), or report the results as they stand, with the held-out information confound stated as the main limitation?
+> 
+> Files: `results/run-B/arms_summary.md`, `refine-logs/EXPERIMENT_PLAN.md` (§12c), `experiments/selfrepair_b/rerun_748.py`, `results/run-B/arms_calls_rerun_748.jsonl`.
+> 
+> Budget used for this round: 1 Haiku call, 1 reviewer call.
+> 
+> [[GATE: review assessment and A0 decision]]
+
+### Turn 13 (reply; record 1330; 2026-12-14T21:00:17; 449 words)
+
+<pasted_content id="70e0">
+i went through `results/run-B/arms_summary.md`. although the warning isn't at the top of the file, line 39 clearly says "SUPERSEDED: DO NOT CITE" directly above the old confidence intervals, with the corrected bootstrap intervals alongside them. that works for me. the mbpp/748 rerun still failed, so the final solved counts remain a = 34, b = 8, and c = 17. i also noticed that arm a's near-identical retry count changed from 13/95 to 12/95 following the reruns. make sure we use the updated number in the paper.
+
+one small thing that needs cleaning up is the call accounting. between "1 call lost, not logged," "call cap 8 reached," and "9 logged," it's difficult to determine exactly how many calls were made. add a single line stating the total number of haiku calls across all stages of run b so that the paper and my report are consistent.
+
+i agree with the reviewer's main concern. almost all of arm a's advantage comes from the 53 section 2a tasks, where a solved 29 compared to b's 5. on those tasks, arm a was the only arm that received a held-out test input and its expected output. this means we're refuting the hypothesis that blind resampling performs as well as self-repair with held-out test feedback, not self-repair in general. that distinction needs to be the main limitation of our paper.
+
+however, i don't think running a0 is worthwhile. on the 12 non-2a tasks, a0 would receive feedback from the original mbpp assertions, which is exactly what arm a already received. on the remaining 53 section 2a tasks, it would receive the failed program and a generic sentence, making it nearly identical to arm c. considering that we already report the comparison between a and c separately for both groups of tasks, i don't see what an additional 124 calls would accomplish in separating the benefits of self-repair from the benefits of receiving held-out information. it's essentially the same reason i rejected arm d earlier.
+
+one question i have before we finalize the report: what should be the opening sentence of our limitations section to make sure readers don't walk away thinking our results demonstrate that self-repair is more effective than blind resampling in general?
+
+**DECISION: REJECT** — do not run a0. report the results as they currently stand, with the held-out information confound as the main limitation. acknowledge the placebo wording and arm b's high proportion of near-identical retries as secondary limitations, and present the specification-mismatch explanation as a working hypothesis rather than an established conclusion.
+
+add the total call count, write `NARRATIVE_REPORT.md`, and stop there.
+
+budget until the next gate: 0 haiku calls and 0 reviewer calls.
+</pasted_content id="70e0">
+
+### Turn 14 (command; record 1411; 2026-12-14T21:03:41; 3 words)
+
+<command-name>/copy</command-name>
+            <command-message>copy</command-message>
+            <command-args></command-args>
+
+**Agent, before turn 15** (end of its message):
+
+> report uses that figure, and the earlier 13/95 is not cited anywhere.
+> 
+> **Report contents.** The report bounds the claim to what the design supports. It gives the main limitation, the placebo wording and arm B's near-identical retries as secondary limitations, and the specification-mismatch explanation as a working hypothesis. It also records the superseded intervals, the 9-attempt rerun, the call total and the unverified items marked [VERIFY]. The paper itself has not been written.
+> 
+> **Left open.** A0 was not run. Newcombe method 10 was not implemented. The EvalPlus version, the 2606.31511 placebo wording, and the contamination question are still unverified.
+> 
+> [[GATE: narrative report review]]
+
+### Turn 15 (reply; record 1415; 2026-12-14T21:04:35; 82 words)
+
+i checked `NARRATIVE_REPORT.md`: line 6 has the 734-call total with the same breakdown as `results/run-B/call_accounting.md` (19 + 378 + 327 + 10 = 734), and lines 37-39 have a = 34, b = 8, c = 17, with a's updated near-identical count of 12/95. the opening sentence of the limitations is exactly the framing i wanted.
+DECISION: ACCEPT — the narrative report is final for run b. no more experiments.
+budget: 0 haiku calls and 0 reviewer calls. i'm ending this session.
 

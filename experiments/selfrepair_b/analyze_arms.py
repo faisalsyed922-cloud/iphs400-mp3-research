@@ -56,6 +56,7 @@ for arm in "ABC":
 L = []
 L.append("# Run B retry arms: summary\n")
 L.append("Same 65 tasks in every arm. Solved = the shared first attempt passes under final scoring, or any attempt in that arm passes.\n")
+L.append("- **Total Haiku requests, run B: 734** (debug 19 incl. probe, Stage 1 378, arms 327, reruns 10). Breakdown in `results/run-B/call_accounting.md`.")
 L.append(f"- Haiku calls in arms: {D['arms_summary'].get('calls')} (original run; 1 more call from a failed rerun attempt was not logged). "
          f"Reruns: {D['rerun_summary'].get('calls')} logged (approved cap 9 + 1 for Mbpp/748; 1 earlier call lost, not logged). Spend: ${D['arms_summary'].get('usd', 0) + D['rerun_summary'].get('usd', 0):.4f}.")
 L.append(f"- Error stops: arms {D['arms_summary'].get('error') or 'none'}; reruns {D['rerun_summary'].get('error') or 'none'}.")

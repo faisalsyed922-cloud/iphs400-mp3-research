@@ -2,6 +2,7 @@
 
 Same 65 tasks in every arm. Solved = the shared first attempt passes under final scoring, or any attempt in that arm passes.
 
+- **Total Haiku requests, run B: 734** (debug 19 incl. probe, Stage 1 378, arms 327, reruns 10). Breakdown in `results/run-B/call_accounting.md`.
 - Haiku calls in arms: 327 (original run; 1 more call from a failed rerun attempt was not logged). Reruns: 9 logged (approved cap 9 + 1 for Mbpp/748; 1 earlier call lost, not logged). Spend: $0.0904.
 - Error stops: arms none; reruns BudgetExceeded: call cap 8 reached.
 - Tasks: 65 (section 2a: 53; non-2a: 12). Solved at attempt 1 under final scoring: 3.
