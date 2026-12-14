@@ -1,0 +1,6 @@
+version	1
+repo_root	/home/faisa/mp3/aris-source
+project_root	/home/faisa/mp3/iphs400-mp3-research
+generated	2026-12-14T02:10:37Z
+kind	name	source_rel	target_rel	mode
+agent	aris-fanout-leaf	agents/aris-fanout-leaf.md	.claude/agents/aris-fanout-leaf.md	symlink

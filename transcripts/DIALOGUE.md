@@ -247,3 +247,11 @@ budget: 0 more experiment calls and 0 reviewer calls in this session. i'll handl
             <command-message>exit</command-message>
             <command-args></command-args>
 
+## `43e235d0-2fb4-4b90-bdd1-8bb9ea6c5027.jsonl`
+
+Models: claude-haiku-5-5. Records 64.
+
+### Turn 1 (opening prompt; record 9; 2026-12-14T02:16:31; 26 words)
+
+Call mcp__claude-review__review with model claude-sonnet-5-5, tools "Read,Grep,Glob" and cwd equal to /home/faisa/mp3/iphs400-mp3-research. Ask it to read CLAUDE.md and quote the line that names the reviewer model.
+
