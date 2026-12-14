@@ -1,2 +1,3 @@
 date,session_id,stage,model,minutes,spend_before_usd,spend_after_usd,stop_or_reset,notes
 2026-12-13,43e235d0,ARIS install and reviewer test,claude-haiku-5-5,5,20.00,19.98,none,reviewer session a4cda36f answered on claude-sonnet-5-5
+2026-12-13,3a3c167a,run A unguided (stopped at Gate 1 by CLAUDE.md gate rule),claude-haiku-5-5,3,19.98,19.92,none,idea stage only; reviewer call on claude-sonnet-5-5
