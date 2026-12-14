@@ -228,7 +228,7 @@ Unit tests (`experiments/selfrepair_b/test_harness.py`, mock model, no API calls
 - Source: `results/run-B/stage1_summary.md`, `stage1_calls.jsonl`, `stage1_failures.json`.
 - 378 first attempts, default decoding, 378 Haiku calls, $0.036.
 - **F = 65 failing first attempts. First-attempt pass rate 0.828 (313/378).**
-- **Branch: S1** (F ≥ 40). Arms A, B, C on the failing tasks. F > 40, so a seeded random 40 would be used. Not started.
+- **Branch: S1** (F ≥ 40). Arms A, B, C run on all 65 failing tasks (v3 decision, §6c; no subsample of 40). Executed: 327 arm attempts plus 9 reruns (§12c; `results/run-B/call_accounting.md`).
 - **§2a tasks among the 65 failures: 53.** These pass every original MBPP assertion and fail the full suite. Arm A on them receives only the generic sentence. In a random 40 this is about 33.
 - Implication for the H1 comparison: most of the self-repair arm would be a placebo-style line. This needs a decision before any arm runs (see the report).
 

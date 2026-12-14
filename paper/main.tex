@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs,graphicx,natbib,hyperref,microtype}
+\bibliographystyle{plainnat}
+% Every number in this file comes from paper/recompute_run_b.py via generated/numbers.tex.
+\input{generated/numbers.tex}
+\title{Does blind resampling still match self-repair for a stronger model? A three-attempt MBPP+ test with claude-haiku-5-5}
+\author{Faisal Syed\\ \small IPHS 400, Kenyon College}
+\date{December 2026}
+\sloppy
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Self-repair shows a failed program and its test output back to the model and asks for a fix. Blind resampling draws again from the original prompt. Prior work finds blind resampling ahead for small code models, but tests no model whose first attempts are strong. We test claude-haiku-5-5 on MBPP+ (378 tasks) with three attempts per task. Its first attempt failed on \StageOneF{} tasks under original scoring (\FinalFail{} under final scoring). On those tasks we compared self-repair (A), blind resampling (B), and a placebo that told the model its program had failed and asked for a different solution (C). Solved within three attempts: A \SolvedA, B \SolvedB, C \SolvedC. The paired difference B$-$A was \DiffBA{} pp (95\% bootstrap CI \CIBA{} pp; \DiscBA{}), so the decision rule for non-inferiority was refuted. However, arm A received a held-out input and its expected output on \NHeldOutA{} of the \NTwoA{} \S2a tasks, so the gap cannot be attributed to repair alone. Blind retries were near-identical to the previous attempt in \NearB{} cases under default decoding. The result refutes one narrow claim: that blind resampling matches self-repair when self-repair receives held-out test feedback. It does not show that self-repair is better in general.
+\end{abstract}
+
+\section{Introduction}
+Self-repair and blind resampling both give a model a second chance at a failed task, but they differ in what the model sees. Self-repair shows the model its failed program and the test output. Blind resampling shows only the original prompt. Prior work on small code models finds that blind resampling is at least as good and is cheaper \citep{verma2026blind}. That work reports that the penalty for seeing one's own code shrinks as the model gets better, and it names the next test directly: ``The capability relationship suggests the sharpest remaining test: a model whose first attempts are strong enough that anchoring should cost nothing, which our correlation places not far beyond the 7B point'' \citep[Sec.~10]{verma2026blind}.
+
+Work that compares repair with resampling under a matched budget reports mixed results: \citet{olausson2023silver} find that, once the cost of repair is counted, gains are often modest and sometimes absent. The gap is that the prior work we checked does not test that comparison for a model with strong first attempts, at a matched attempt budget, with a placebo arm. A closely related study finds self-repair preferred for capable models, but at five attempts on HumanEval, with no placebo arm and with a different temperature in each arm \citep{arimbur2026tries}. We ask: for claude-haiku-5-5 on MBPP+, with three attempts per task, does blind resampling match or beat self-repair?
+
+\section{Related work}
+\textbf{Verma (2026)} \citep{verma2026blind} is the closest work. Its mechanism is anchoring: a model shown its failed program writes near-identical code on later attempts, and blind resampling avoids this. Its Qwen2.5-Coder 7B baseline has a first-attempt pass rate of 0.709 on MBPP+, and it also reports a second model family, DeepSeek-Coder (its Sec. 8). We test a model whose first attempt passes \StageOnePass{} tasks under original scoring, and \FinalFirstPass{} under final scoring.
+
+\textbf{Olausson et al. (2023)} \citep{olausson2023silver} is the second closest work. Its mechanism is the same as ours in one respect: a repair step conditioned on the failed program and its error. It evaluates CodeLlama-13b-instruct, gpt-3.5-turbo-0301 and gpt-4-0314 on HumanEval and APPS. Its budget metric is an adapted pass@k that counts each repair tree as $|\mathrm{programs}(T)|$ i.i.d.\ samples, and it reports token-based metrics in an appendix. It compares self-repair against i.i.d.\ sampling at temperature 0.8, and it reports gains that are often modest, sometimes absent once repair cost is counted. We read the paper through WebFetch, which returned model-extracted text for the first 100{,}000 of 142{,}942 characters. No placebo arm appears in that text. The remaining 42{,}942 characters were not read, so this absence is [VERIFY]. This study differs in four ways: the model (claude-haiku-5-5), the benchmark (MBPP+), an explicit placebo arm, and a blind-resampling arm, with the budget matched at three attempts per task.
+
+\textbf{Arimbur (2026)} \citep{arimbur2026tries} is the third closest work. It compares iterative self-repair with independent resampling at five attempts on HumanEval (its Table VII, Sec. V-I), across several model scales. It reports that self-repair is ``the preferred strategy for capable models.'' Its two arms differ in both feedback and temperature, and it has no placebo arm. Its token budgets are not matched. We keep decoding fixed across all arms, include a placebo arm, match attempts at three, and use MBPP+, not the HumanEval set on which its five-attempt comparison is reported. Whether its repair prompt includes expected-versus-actual values is [VERIFY].
+
+\textbf{Other related work.} \citet{iscan2026falsification} decomposes self-repair feedback with a preregistered placebo arm, on small frozen models and on HumanEval+ and MBPP+. It reports that blind resampling beat a bare-code retry at small scale. Its models are small, and this study tests a much stronger model. We read only the first 100{,}000 characters of this paper, so its remaining content is [VERIFY].
+
+\section{Method}
+\subsection{Model, data, and scoring}
+The executor is claude-haiku-5-5 through the Messages API. The model rejects a temperature parameter (HTTP 400), so every call uses API default decoding. This differs from \citet{verma2026blind} and \citet{arimbur2026tries}, which used greedy first attempts and temperature 0.8 retries. The benchmark is MBPP+ as distributed by EvalPlus \citep{liu2023evalplus}, with 378 tasks; the original MBPP benchmark is described in \citet{austin2021mbpp}. A program passes a task if it matches the canonical solution's output on all base and plus inputs. Our scorer was reimplemented. It passed all 378 reference solutions, and both negative controls failed every task (\texttt{results/run-B/reference\_check.json}).
+
+\subsection{Stage 1 and the failing set}
+Stage 1 made one first attempt per task. Under the original scoring, \StageOnePass{} passed and \StageOneF{} failed. Three of the failures pass under the final scoring, so the first-attempt pass rate is \FinalFirstPass{}. The three tasks that pass on the shared first attempt count as solved in every arm. The 65 failing tasks are the same in every arm. Of them, \NTwoA{} are \emph{\S2a tasks}: they pass every original MBPP assertion but fail the full suite.
+
+\subsection{Arms}
+Each arm has up to two retries after the shared first attempt. The solved-within-three-attempts metric counts a task as solved if the first attempt or either retry passes.
+\begin{itemize}
+\item \textbf{A, self-repair.} The failed program and feedback are shown. On ordinary failures, the feedback is the first failing original MBPP assertion, with expected and actual values. On the \S2a tasks, the feedback is one held-out plus input and its expected output. That input is excluded from scoring in every arm for that task. Three \S2a tasks pass on the shared first attempt and never reach a retry, so arm A saw a held-out input on \NHeldOutA{} tasks.
+\item \textbf{B, blind resampling.} The original prompt only.
+\item \textbf{C, placebo.} The failed program and the sentence ``Your solution failed the tests. Write a corrected, different solution.'' No test output is shown.
+\end{itemize}
+The \S2a feedback in A was chosen after Stage 1 showed that most failures were \S2a tasks (plan \S2a, option 2). It was not part of the original design. The arms were run on all 65 failing tasks (plan v3, \S6c). Earlier plan versions set a random subsample of 40, which was not used.
+
+\subsection{Metric and statistics}
+The metric is \emph{solved within 3 attempts}: the number of the 65 failing tasks for which some attempt in the arm passes, counting the three tasks that the shared first attempt already passes under final scoring. Paired differences are computed over the same 65 tasks. Confidence intervals are percentile bootstrap intervals over tasks (20{,}000 resamples, seed 0). Exact McNemar $p$-values are reported with discordant-pair counts. The bootstrap method was checked against exact enumeration on a toy set and against the analytic bootstrap standard deviation on the real data (\texttt{results/run-B/ci\_verification.md}). An earlier Wilson interval on the discordant split is superseded and is not used here.
+
+\subsection{Call accounting}
+The run made \TotalRequests{} Haiku requests: 18 in the debug run, 378 in Stage 1, 327 in the retry arms, 9 in the reruns, one rejected temperature probe, and one call lost after a script error. The reruns replaced nine arm-A attempt-3 rows that had a feedback bug (a load error reported as a generic message). The rerun rows supersede the originals, and the pass or fail outcomes did not change. The arm attempts and reruns cost \$\ArmsSpend{} in logged usage. Budgets are matched in attempts, not tokens. Input and output tokens across all logged attempts are A \TokA{}, B \TokB{}, and C \TokC{}. The run had one reviewer call, to claude-sonnet-5-5, on the run-B plan and results.
+
+\section{Results}
+Table~\ref{tab:arms} gives the per-arm counts. Table~\ref{tab:paired} gives the paired comparisons. Every count is beside its rate, and every interval is a bootstrap interval.
+
+\begin{table}[t]\centering
+\caption{Per-arm results on the \NTasks{} failing tasks. Solved counts include the three tasks that pass on the shared first attempt. Near-identical retries are those with difflib ratio $\geq 0.95$ or identical code.}
+\label{tab:arms}
+\resizebox{\linewidth}{!}{\input{generated/table_arms.tex}}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{Paired comparisons. Difference is in percentage points over tasks. Intervals are percentile bootstrap 95\% CIs (20{,}000 resamples, seed 0). Exact McNemar $p$. The \S2a split is by task category.}
+\label{tab:paired}
+\resizebox{\linewidth}{!}{\input{generated/table_paired.tex}}
+\end{table}
+
+\paragraph{Claim status.} The decision rule in the experiment plan classifies B vs A as refuted if the upper bound of the bootstrap CI is below 0. Here the CI is \CIBA{} pp, so the upper bound is below 0 and the result is classified as refuted. On the \NTwoA{} \S2a tasks, A solved \SubTwoaA{} and B solved \SubTwoaB{}; the B$-$A difference is \DiffBAtwoa{} pp (\CIBAtwoa{} pp; \DiscBAtwoa{}). On the \NNonTwoA{} non-\S2a tasks, A solved \SubNonIIaA{} and B solved \SubNonIIaB{}, and the arms differ by at most two tasks (B$-$A \DiffBAnonIIa{} pp, \CIBAnonIIa{} pp; \PBAnonIIa{}). That is too few tasks to show a difference. The placebo C solved more tasks than B (B$-$C \DiffBC{} pp, 95\% CI \CIBC{} pp, exact $p = $\PBC{}).
+
+Blind retries were near-identical to the previous attempt in \NearB{} cases. Self-repair retries were near-identical in \NearA{} cases. Under default decoding, blind resampling in this implementation largely repeats its own program.
+
+\section{Limitations}
+This study refutes one narrow claim: that blind resampling matches self-repair when the self-repair arm is also given a held-out test input and its expected output. It does not show that self-repair is more effective than blind resampling in general.
+
+\textbf{Held-out information confound.} On the \NHeldOutA{} \S2a tasks that reached a retry, arm A alone receives a held-out plus input and its expected output. Excluding that input from scoring does not remove its information about the intended behaviour, which can help on the other inputs too. A's advantage on these tasks (\SubTwoaA{} solved against \SubTwoaB{} for B) is therefore not separable from the repair mechanism in this design. The design has no visible-test-only control, so the result cannot be attributed to repair with visible feedback.
+
+\textbf{Placebo wording.} The placebo sentence ``Your solution failed the tests. Write a corrected, different solution.'' is not content-free. The word ``different'' is an instruction. C solved more tasks than B and had a low near-identical rate (\NearC{}). The C$-$B difference therefore cannot be read as the effect of showing the failed program alone.
+
+\textbf{Near-identical blind retries under default decoding.} \NearB{} of B's retries are near-identical to the previous attempt, so B largely repeats its own program. B is therefore not a faithful test of blind resampling as the prior work runs it (greedy first attempt, temperature 0.8 retries). The result holds for this implementation only.
+
+\textbf{Small sample.} There are 65 failing tasks, and the discordant pairs for B vs A total \DiscTotalBA{}. An interval of $\pm 10$ pp cannot be reached at this size, so the non-inferiority margin cannot be tested with power. The bootstrap interval is an approximation at small $N$ and at extreme proportions. The Newcombe method for paired proportions was not implemented.
+
+\textbf{Same model family.} The executor (claude-haiku-5-5) and the reviewer (claude-sonnet-5-5) are models of the same family, so any blind spot they share is not checked by this design.
+
+\textbf{Other limits.} One model and one benchmark were tested. Decoding differs from the prior work throughout. The \S2a account of the failures, in which programs pass the original assertions but fail a held-out input, is a working hypothesis from 53 tasks and was not tested here. Possible contamination of MBPP+ in the model's training data is unknown.
+
+\section{Conclusion}
+Under this design, blind resampling did not match self-repair for claude-haiku-5-5 on MBPP+ within three attempts. The self-repair advantage (B$-$A \DiffBA{} pp) is concentrated on the \S2a tasks, where arm A received held-out feedback on \NHeldOutA{} tasks. The placebo arm solved more tasks than blind resampling. The result is therefore about this comparison, with this feedback, under default decoding. It does not settle which retry strategy is better in general.
+
+The next experiment that would change this conclusion is arm A0: self-repair with feedback limited to the original MBPP assertions on all 65 tasks, with no held-out input. The plan estimates about 124 calls, and it was not run. If A0 solves about as many tasks as A, the held-out information is not the source of the gap, and the refutation extends to visible feedback. If A0 falls toward the placebo level, the held-out input becomes the more likely source of A's advantage.
+
+\section*{Reproducibility and AI use statement}
+\textbf{Reproducibility.} The numbers in this paper are generated, not typed. Run \texttt{uv run python paper/recompute\_run\_b.py} from the repository root. The script reads the raw logs in \texttt{results/run-B/} and the loader in \texttt{experiments/selfrepair\_b/}. It writes the LaTeX macros in \texttt{paper/generated/numbers.tex}, both tables, and \texttt{paper/generated/recompute\_check.md}. The check compares each recomputed line with \texttt{results/run-B/arms\_summary.md}, \texttt{stage1\_summary.md} and \texttt{call\_accounting.md}. It reports \NChecksPass{} of \NChecks{} checks passing. The script does not change any file in \texttt{results/run-B} or \texttt{runs/A}. Rates in the text are given to one decimal place. Where the summary files show whole percentages (for example 13\%), this paper shows the one-decimal value (12.6\%).
+
+\textbf{AI use.} The executor, claude-haiku-5-5, answered the MBPP+ prompts in the run and made the \TotalRequests{} requests above. The reviewer, claude-sonnet-5-5, gave one review of the run-B plan and results. Claude Code (claude-haiku-5-5) wrote the recompute script and drafted this manuscript under the author's direction. The author set the research question, the decision rule, and the arms, and made the gate decisions. One reviewer round by claude-sonnet-5-5 on the compiled draft is planned. Any edits made after that review were not independently re-reviewed.
+
+\bibliography{references}
+\end{document}

@@ -2,3 +2,4 @@ date,session_id,stage,model,minutes,spend_before_usd,spend_after_usd,stop_or_res
 2026-12-13,43e235d0,ARIS install and reviewer test,claude-haiku-5-5,5,20.00,19.98,none,reviewer session a4cda36f answered on claude-sonnet-5-5
 2026-12-13,3a3c167a,run A unguided (stopped at Gate 1 by CLAUDE.md gate rule),claude-haiku-5-5,3,19.98,19.92,none,idea stage only; reviewer call on claude-sonnet-5-5
 2026-12-14,45ee186b,run B: idea plan debug stage1 arms review narrative gates,claude-haiku-5-5,140,19.92,17.24,none,734 Haiku experiment calls ~$0.13; rest is agent tokens; reviewer session e4c764b1 on claude-sonnet-5-5; spanned 2026-12-13 and 2026-12-14
+2026-12-14,fe4a7e18,paper drafting (/paper-writing) and one review round,claude-haiku-5-5,30,17.24,16.25,none,reviewer session f013bf2c on claude-sonnet-5-5; 0 Haiku experiment calls
