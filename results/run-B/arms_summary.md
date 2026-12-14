@@ -2,10 +2,10 @@
 
 Same 65 tasks in every arm. Solved = the shared first attempt passes under final scoring, or any attempt in that arm passes.
 
-- Haiku calls in arms: 327 (original run; 1 more call from a failed rerun attempt was not logged). Reruns: 8 (cap 9 approved: 1 lost, 8 logged). Spend: $0.0903.
+- Haiku calls in arms: 327 (original run; 1 more call from a failed rerun attempt was not logged). Reruns: 9 logged (approved cap 9 + 1 for Mbpp/748; 1 earlier call lost, not logged). Spend: $0.0904.
 - Error stops: arms none; reruns BudgetExceeded: call cap 8 reached.
 - Tasks: 65 (section 2a: 53; non-2a: 12). Solved at attempt 1 under final scoring: 3.
-- Reruns superseding original rows: 8 (see table below). Mbpp/748 was not rerun (cap).
+- Reruns superseding original rows: 9 (see table below). All 9 affected attempts were rerun; 1 earlier call was lost (not logged).
 
 ## Per arm
 
@@ -15,7 +15,7 @@ Same 65 tasks in every arm. Solved = the shared first attempt passes under final
 | B | 8 | 119 | 57/119 (48%) | 0.851 |
 | C | 17 | 113 | 6/113 (5%) | 0.492 |
 
-Tokens per arm (input / output, all logged attempts): A 24652 / 57130; B 11275 / 37185; C 23930 / 70490.
+Tokens per arm (input / output, all logged attempts): A 24660 / 56944; B 11275 / 37185; C 23930 / 70490.
 
 ## Paired comparisons (primary CI: percentile bootstrap over tasks)
 
@@ -36,7 +36,9 @@ Tokens per arm (input / output, all logged attempts): A 24652 / 57130; B 11275 /
 
 Discordant pairs for B vs A: 1 B-only, 27 A-only.
 
-## Superseded CI method (Wilson on the discordant split, conditional on m), for transparency only
+## SUPERSEDED: DO NOT CITE. Wilson-on-discordant-split intervals (conditional on m, boundary artifact at b = 0)
+
+These numbers were computed with an incorrect method and are retained only to document the correction. Do not use them in any report or paper. The bootstrap intervals above are the only intervals to cite.
 
 | comparison | point (pp) | superseded CI (pp) | bootstrap CI (pp) |
 |---|---|---|---|
@@ -56,4 +58,5 @@ Discordant pairs for B vs A: 1 B-only, 27 A-only.
 | Mbpp/620 | False | False | wrong_output |
 | Mbpp/735 | False | False | wrong_output |
 | Mbpp/739 | False | False | wrong_output |
+| Mbpp/748 | False | False | wrong_output |
 

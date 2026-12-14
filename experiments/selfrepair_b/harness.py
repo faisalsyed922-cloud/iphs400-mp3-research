@@ -1,6 +1,6 @@
 """Run B harness (reimplemented; no code copied from the unlicensed upstream repo).
 
-Arms, all sharing one greedy first attempt per task (attempt 1):
+Arms, all sharing one first attempt per task (attempt 1, API default decoding):
   A  self-repair : original prompt + previous failed program + first failing ORIGINAL MBPP assertion (expected vs actual)
   B  blind       : original prompt only
   C  placebo     : original prompt + previous failed program + generic "failed" sentence, no test output

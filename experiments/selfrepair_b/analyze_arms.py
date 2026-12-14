@@ -57,10 +57,10 @@ L = []
 L.append("# Run B retry arms: summary\n")
 L.append("Same 65 tasks in every arm. Solved = the shared first attempt passes under final scoring, or any attempt in that arm passes.\n")
 L.append(f"- Haiku calls in arms: {D['arms_summary'].get('calls')} (original run; 1 more call from a failed rerun attempt was not logged). "
-         f"Reruns: {D['rerun_summary'].get('calls')} (cap 9 approved: 1 lost, 8 logged). Spend: ${D['arms_summary'].get('usd', 0) + D['rerun_summary'].get('usd', 0):.4f}.")
+         f"Reruns: {D['rerun_summary'].get('calls')} logged (approved cap 9 + 1 for Mbpp/748; 1 earlier call lost, not logged). Spend: ${D['arms_summary'].get('usd', 0) + D['rerun_summary'].get('usd', 0):.4f}.")
 L.append(f"- Error stops: arms {D['arms_summary'].get('error') or 'none'}; reruns {D['rerun_summary'].get('error') or 'none'}.")
 L.append(f"- Tasks: {len(tids)} (section 2a: {len(two_a)}; non-2a: {len(non2a)}). Solved at attempt 1 under final scoring: {len(D['solved_at_1'])}.")
-L.append(f"- Reruns superseding original rows: {len(D['superseded'])} (see table below). Mbpp/748 was not rerun (cap).\n")
+L.append(f"- Reruns superseding original rows: {len(D['superseded'])} (see table below). All 9 affected attempts were rerun; 1 earlier call was lost (not logged).\n")
 
 L.append("## Per arm\n")
 L.append("| arm | solved (of 65) | retries | near-identical retries (ratio ≥ 0.95 or identical) | mean similarity ratio |")
@@ -89,7 +89,8 @@ r = res[("B", "A")]
 L.append(f"## H1 classification (B vs A, all 65, bootstrap CI, margin -10 pp)\n\n**{h1(r)}**\n")
 L.append(f"Discordant pairs for B vs A: {r['b']} B-only, {r['c']} A-only.\n")
 
-L.append("## Superseded CI method (Wilson on the discordant split, conditional on m), for transparency only\n")
+L.append("## SUPERSEDED: DO NOT CITE. Wilson-on-discordant-split intervals (conditional on m, boundary artifact at b = 0)\n")
+L.append("These numbers were computed with an incorrect method and are retained only to document the correction. Do not use them in any report or paper. The bootstrap intervals above are the only intervals to cite.\n")
 L.append("| comparison | point (pp) | superseded CI (pp) | bootstrap CI (pp) |")
 L.append("|---|---|---|---|")
 for X, Y in [("B", "A"), ("B", "C"), ("A", "C")]:

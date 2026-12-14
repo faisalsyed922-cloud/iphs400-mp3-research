@@ -234,6 +234,8 @@ Unit tests (`experiments/selfrepair_b/test_harness.py`, mock model, no API calls
 
 ## 12c. Results of the retry arms, CI correction, and interpretation (v3, executed)
 
+**Reviewer round (claude-sonnet-5-5, one call, 2026-12-14).** Main threat named by the reviewer: arm A's lead comes from held-out scoring-suite information on the §2a tasks, so the H1 refutation cannot be read as a test of self-repair. The reviewer found the reported numbers consistent with the files (53/12 split, discordant counts, percentages, McNemar and analytic SDs). Suggested single check: an arm A0 on the same 65 tasks, with feedback limited to the original MBPP assertions (about 124 calls). A0 is not run. It needs approval, and the user rejected a similar arm before (arm D), so the decision is open.
+
 **Calls.** Arms: 327 Haiku calls. Reruns: 1 lost (failed first attempt, result not logged, cost about $0.0001) and 8 logged, against the 9 approved. Total spend about $0.090. No reviewer calls.
 
 **Results (65 tasks, same tasks in every arm).**
@@ -254,10 +256,10 @@ Paired differences, bootstrap CI, exact McNemar p:
 - *Method used before:* a Wilson interval on the discordant split p = b/m, mapped to D = (2p − 1)·m/N. It conditions on the discordant count m and ignores its uncertainty.
 - *Why the interval touched the estimate:* in the §2a set for B − A, b = 0 and c = 24. Every discordant pair goes one way, so p̂ = 0, and the mapped lower bound is exactly −m/N, the point estimate. This is a consequence of conditioning, not a data error. Confirmed by closed form (`results/run-B/ci_verification.md`, check 3).
 - *Method now used:* percentile bootstrap over tasks, which does not condition on m. Checked against exact enumeration of all 6^6 resamples for a 6-task toy set (SD and percentiles agree), and against the analytic bootstrap SD on the real data (agreement within 0.1 pp). For B − A, the analytic SD is 6.45 pp, and ±1.96 SD gives −52.6 to −27.4, matching the bootstrap CI.
-- *Superseded CIs* are kept in `arms_summary.md` for transparency. They are not reported as primary.
+- *Superseded CIs* are kept in `arms_summary.md` for transparency, under a header marked DO NOT CITE. They must not appear in any report or paper. Only the bootstrap intervals above may be cited.
 - The McNemar p-values are exact and unchanged.
 
-**Reruns and H1.** The eight reruns gave the same pass/fail result as the original attempt-3 calls, including Mbpp/558, which still passes. Mbpp/748 was not rerun, because the cap stopped the loop before its call. If it now passed, A would move from 34 to 35, B − A would be −41.5 pp, and the classification would not change.
+**Reruns and H1.** All nine affected attempts were rerun. The rerun of Mbpp/748 was approved as one extra call (1 Haiku call, `results/run-B/arms_calls_rerun_748.jsonl`) and gave the same result as the original, so the solved counts are unchanged: A 34, B 8, C 17. The earlier lost call is not logged; it cost about $0.0001. The rerun results match the original attempts for all nine tasks, including Mbpp/558, which still passes.
 
 **H1 classification.** REFUTED under the pre-registered rule: the upper bound of the bootstrap CI for B − A (−27.7) is below 0. The reruns do not change this.
 
