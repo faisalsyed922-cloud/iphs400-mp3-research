@@ -22,6 +22,18 @@
 ## Numbers
 | Number in the abstract | Raw file | Formula | Result |
 |---|---|---|---|
+| 378 tasks | results/run-B/stage1_calls.jsonl | distinct task_id | 378, correct |
+| 65 failed (original scoring) | results/run-B/stage1_calls.jsonl | rows with passed = false | 65, correct |
+| 62 failed (final scoring) | stage1 rows; 3 tasks pass at attempt 1 under final scoring (Mbpp/294, /622, /771, listed at the arms gate) | 65 - 3 = 62; also 378 - 316 | 62, correct |
+| A solved 34/65 | results/run-B/arms_calls.jsonl | distinct task_id with arm A and passed = true, plus the 3 attempt-1 tasks | 34, correct |
+| B solved 8/65 | results/run-B/arms_calls.jsonl | same, arm B | 8, correct |
+| C solved 17/65 | results/run-B/arms_calls.jsonl | same, arm C | 17, correct |
+| discordant 1 B-only, 27 A-only | results/run-B/arms_calls.jsonl | set differences of the solved sets | 1 and 27, correct |
+| B - A = -40.0 pp | results/run-B/arms_calls.jsonl | 100 x (8 - 34) / 65 | -40.0, correct |
+| 95% CI -52.3 to -27.7 pp | results/run-B/arms_calls.jsonl | by hand: mean -0.400, var 28/65 - 0.16 = 0.271, se sqrt(0.271/65) = 0.0645, +/- 1.96 se | -52.6 to -27.4 (normal approx.); agrees with the bootstrap -52.3 to -27.7 within 0.3 pp, correct |
+| B near-identical 57/119 | results/run-B/arms_calls.jsonl | arm B rows with near_identical = true / arm B rows | 57 / 119, correct |
+| held-out input to A on 50 tasks | results/run-B/arms_calls.jsonl | distinct arm A task_id with a quoted input | 50, correct |
+| 53 section 2a tasks | results/run-B/arms_calls.jsonl | 50 two_a tasks with retry rows + 3 attempt-1 tasks | 53, correct |
 
 ## Prose
 | Location | Before | After | Reason |
