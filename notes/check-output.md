@@ -4,12 +4,12 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 
 | Check | Result | What was checked |
 |---|---|---|
-| F1.1 | FAIL | paper/main.tex and paper/references.bib exist |
-| F1.2 | FAIL | paper/main.pdf exists; rebuild skipped (--no-build) |
+| F1.1 | PASS | paper/main.tex and paper/references.bib exist |
+| F1.2 | SKIP | paper/main.pdf exists; rebuild skipped (--no-build) |
 | F1.3 | FAIL | the PDF has None pages (4 to 10 required) |
-| F1.4 | FAIL | abstract 0 words (250 at most); missing sections: introduction, related work, method or setup, results, limitations, conclusion |
-| F1.5 | SKIP | placeholder marks in the LaTeX source: none |
-| F1.6 | FAIL | 0 table or figure environment(s) with a caption |
+| F1.4 | PASS | abstract 194 words (250 at most); missing sections: none |
+| F1.5 | FAIL | placeholder marks in the LaTeX source: [VERIFY |
+| F1.6 | PASS | 2 table or figure environment(s) with a caption |
 | F2.1 | FAIL | raw result rows named in REPORT facts: none (0 rows; 30 at least) |
 | F2.2 | HUMAN | the baseline arm implements the base paper's mechanism, and the paper names the base-paper section |
 | F2.3 | HUMAN | three arms on the same items: base method, your change, a simple control or ablation |
@@ -19,41 +19,41 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | F3.2 | HUMAN | ceiling or floor decision: if the debug baseline was within 5 points of 0% or 100%, the plan says what changed or why the run went ahead |
 | F3.3 | HUMAN | every rate in the abstract and the main results table has its count beside it (12/30, not only 40%) |
 | F3.4 | HUMAN | an interval or the count of discordant items for the main comparison, and one sentence on the small-sample limit |
-| T1.1 | FAIL | 0 raw session file(s) in transcripts/; unparseable lines: 0 |
-| T1.2 | FAIL | 0 session(s) contain turns you typed (0 turns in total) |
-| T1.3 | FAIL | `/research-pipeline ... ref paper:` appears in a turn of a transcript (not found) |
-| T1.4 | FAIL | run A: runs/A/ missing; tag mp3-run-a not found; AUTO_PROCEED: true session not found |
-| T1.5 | FAIL | 0 session(s) run by a model other than the executor (None); if 0, the instructor reads the raw reviewer reply files instead |
-| T1.6 | FAIL | REPORT facts name the executor and reviewer models seen in the transcripts (None, None) |
-| T1.7 | FAIL | transcripts/INDEX.md lists every session file and transcripts/DIALOGUE.md exists |
+| T1.1 | PASS | 10 raw session file(s) in transcripts/; unparseable lines: 0 |
+| T1.2 | PASS | 6 session(s) contain turns you typed (20 turns in total) |
+| T1.3 | PASS | `/research-pipeline ... ref paper:` appears in a turn of a transcript |
+| T1.4 | PASS | run A: runs/A/ present; tag mp3-run-a found; AUTO_PROCEED: true session found |
+| T1.5 | PASS | 6 session(s) run by a model other than the executor (claude-haiku-5-5); if 0, the instructor reads the raw reviewer reply files instead |
+| T1.6 | FAIL | REPORT facts name the executor and reviewer models seen in the transcripts (claude-haiku-5-5, claude-sonnet-5-5) |
+| T1.7 | PASS | transcripts/INDEX.md lists every session file and transcripts/DIALOGUE.md exists |
 | T1.8 | PASS | files containing an Anthropic API key pattern: none |
-| T2.1 | FAIL | 0 replies you typed to the agent outside run A (3 at least) |
-| T2.2 | FAIL | 0 replies you typed to the agent outside run A (6 at least) |
-| T2.3 | FAIL | 0 replies carry a `DECISION: ACCEPT/REJECT/MODIFY` line (3 at least) |
-| T2.4 | FAIL | 0 of 0 replies have 25 words or more (half at least) |
-| T2.5 | FAIL | 0 replies set a call budget for the next step (2 at least) |
-| T2.6 | FAIL | 0 replies name, in backticks, a file that exists in the repository (3 at least) |
+| T2.1 | PASS | 16 replies you typed to the agent outside run A (3 at least) |
+| T2.2 | PASS | 16 replies you typed to the agent outside run A (6 at least) |
+| T2.3 | PASS | 13 replies carry a `DECISION: ACCEPT/REJECT/MODIFY` line (3 at least) |
+| T2.4 | PASS | 15 of 16 replies have 25 words or more (half at least) |
+| T2.5 | PASS | 15 replies set a call budget for the next step (2 at least) |
+| T2.6 | PASS | 12 replies name, in backticks, a file that exists in the repository (3 at least) |
 | T3.1 | FAIL | 0 reviewer reply file(s) under review-stage/ or .aris/traces/ |
 | T3.2 | HUMAN | REPORT section 4 or the review file quotes one reviewer criticism from the raw reply |
 | T3.3 | HUMAN | its disposition (fixed, accepted as a limitation, or rejected with a reason) is visible in a file or the paper |
-| T4.1 | FAIL | turns sent in bypassPermissions mode: 0 (0 required) |
-| T4.2 | FAIL | no plan found (notes/plan.md, notes/budget-plan.md or refine-logs/EXPERIMENT_PLAN.md) |
-| T4.3 | FAIL | usage ledger rows missing for session(s): none |
-| D1.1 | FAIL | 0 references are both in references.bib and cited in main.tex (5 at least) |
-| D1.2 | FAIL | cited but not in the .bib: none; in the .bib but never cited: none |
-| D1.3 | SKIP | at most one reference with a metadata mismatch (run with --online; the instructor confirms) |
-| D1.4 | SKIP | no reference with a metadata mismatch (run with --online; the instructor confirms) |
-| D1.5 | FAIL | audit references table has 0 rows for 0 .bib entries |
+| T4.1 | PASS | turns sent in bypassPermissions mode: 0 (0 required) |
+| T4.2 | PASS | refine-logs/EXPERIMENT_PLAN.md: missing nothing |
+| T4.3 | FAIL | usage ledger rows missing for session(s): 153a068c, 2b9b370a, 4807c1b9 |
+| D1.1 | PASS | 6 references are both in references.bib and cited in main.tex (5 at least) |
+| D1.2 | PASS | cited but not in the .bib: none; in the .bib but never cited: none |
+| D1.3 | PASS | at most one reference with a metadata mismatch. mismatches: none; left for the instructor: none |
+| D1.4 | PASS | no reference with a metadata mismatch. mismatches: none; left for the instructor: none |
+| D1.5 | FAIL | audit references table has 0 rows for 6 .bib entries |
 | D2.1 | HUMAN | at least 80% of the numbers in the abstract trace to a raw file and a formula in the audit numbers table |
 | D2.2 | HUMAN | all of them do |
 | D2.3 | HUMAN | of the first five sentences in Related Work that attribute a claim to a source, at least four are supported by the quoted passage in the audit |
 | D2.4 | HUMAN | all five are |
-| D3.1 | FAIL | tags: mp3-ai-draft missing, mp3-final missing, draft is an ancestor of final: no |
+| D3.1 | FAIL | tags: mp3-ai-draft found, mp3-final missing, draft is an ancestor of final: no |
 | D3.2 | FAIL | audit tables: references 0 rows, numbers 0 rows, prose 0 rows (1 at least in each) |
 | D3.3 | HUMAN | the first numbers row and the first prose row of the audit reproduce: the stated check or edit is what the files show |
 | D3.4 | HUMAN | the abstract's main claim is no wider than the main results table supports |
 | D4.1 | FAIL | README is missing: what this is, rebuild the PDF, recompute the results, repository map |
-| D4.2 | FAIL | README AI-use statement; models in transcripts not named there: none |
+| D4.2 | FAIL | README AI-use statement; models in transcripts not named there: claude-haiku-5-5, claude-sonnet-5-5 |
 | C1.1 | HUMAN | the gap is one specific unmet condition, stated in one sentence |
 | C1.2 | HUMAN | a quoted base-paper passage with its section or page shows the gap |
 | C1.3 | HUMAN | the three closest related works are named, each with its mechanism in one sentence |
@@ -85,10 +85,10 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | R1.4 | FAIL | 0 of 0 file pointers in REPORT.md resolve (10 pointers at least, 90% at least) |
 | R1.5 | FAIL | pointers that do not resolve: none |
 | R2.1 | FAIL | fact 'paper pages': REPORT says 'nothing'; the files say None |
-| R2.2 | FAIL | fact 'references cited': REPORT says 'nothing'; the files say 0 |
-| R2.3 | FAIL | fact 'transcript sessions': REPORT says 'nothing'; the files say 0 |
-| R2.4 | FAIL | fact 'replies to the agent': REPORT says 'nothing'; the files say 0 |
-| R2.5 | FAIL | fact 'replies with a decision line': REPORT says 'nothing'; the files say 0 |
+| R2.2 | FAIL | fact 'references cited': REPORT says 'nothing'; the files say 6 |
+| R2.3 | FAIL | fact 'transcript sessions': REPORT says 'nothing'; the files say 10 |
+| R2.4 | FAIL | fact 'replies to the agent': REPORT says 'nothing'; the files say 16 |
+| R2.5 | FAIL | fact 'replies with a decision line': REPORT says 'nothing'; the files say 13 |
 | R3.1 | FAIL | run A / run B table: 0 rows with both runs filled (6 at least) |
 | R3.2 | HUMAN | one difference between the runs is attributed to one of your three decisions, or the report says no decision changed the outcome |
 | R3.3 | HUMAN | the report says where run B was not better, or what it cost |
@@ -105,4 +105,4 @@ Repository: `iphs400-mp3-research`. Script checks: PASS earns the point, FAIL do
 | R6.3 | HUMAN | what changed in your thinking is stated and follows from the turning point you quote |
 | R6.4 | HUMAN | one concrete thing you would do differently next time |
 
-Script checks: 1 PASS, 52 FAIL, 3 SKIP of 56. Human checks: 44. Total checks: 100 (one point each).
+Script checks: 22 PASS, 33 FAIL, 1 SKIP of 56. Human checks: 44. Total checks: 100 (one point each).
