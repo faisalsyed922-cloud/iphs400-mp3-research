@@ -1,0 +1,331 @@
+{
+  "n_tasks_attempted": 378,
+  "F": 65,
+  "failures": [
+    {
+      "task_id": "Mbpp/16",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/74",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/92",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/93",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/99",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/102",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/103",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/109",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/113",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/119",
+      "reason": "runtime:IndexError",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/126",
+      "reason": "timeout",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/160",
+      "reason": "candidate_load:KeyError",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/162",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/223",
+      "reason": "runtime:IndexError",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/244",
+      "reason": "runtime:TypeError",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/247",
+      "reason": "candidate_load:KeyError",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/260",
+      "reason": "candidate_load:KeyError",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/261",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/267",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/278",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/287",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/294",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/300",
+      "reason": "runtime:OverflowError",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/305",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/306",
+      "reason": "candidate_load:KeyError",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/398",
+      "reason": "runtime:TypeError",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/410",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/415",
+      "reason": "wrong_output",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/427",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/440",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/446",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/448",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/451",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/459",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/468",
+      "reason": "candidate_load:KeyError",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/556",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/558",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/559",
+      "reason": "runtime:IndexError",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/576",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/577",
+      "reason": "runtime:TypeError",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/579",
+      "reason": "wrong_output",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/589",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/593",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/597",
+      "reason": "candidate_load:KeyError",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/603",
+      "reason": "candidate_load:SyntaxError",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/604",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/620",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/622",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/630",
+      "reason": "runtime:ValueError",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/639",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/735",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/737",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/739",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/748",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/759",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/765",
+      "reason": "timeout",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/769",
+      "reason": "wrong_output",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/771",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/780",
+      "reason": "wrong_output",
+      "passes_original_assertions": false
+    },
+    {
+      "task_id": "Mbpp/787",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/790",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/792",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/794",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/800",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    },
+    {
+      "task_id": "Mbpp/806",
+      "reason": "wrong_output",
+      "passes_original_assertions": true
+    }
+  ]
+}

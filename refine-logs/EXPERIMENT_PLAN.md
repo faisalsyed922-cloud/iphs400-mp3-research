@@ -62,6 +62,32 @@ Token accounting: every call logs input and output tokens, per arm and per task.
 - **Risk to blind resampling:** if default decoding is near-deterministic, a blind retry can reproduce the previous program. Then arm B adds nothing. The debug run recorded identical-to-previous retries (0 of 8, small n). Stage 1 must record this for every retry. **Decision for the next gate:** accept default decoding for all arms, or stop the study and report that the model cannot run the temperature design.
 - **Cost of the probe:** one request rejected with 400. Counted in the 20-call cap.
 
+## 3b. Limitation to acknowledge in every report (user decision)
+
+This design deviates from 2604.10508, which used greedy decoding for the first attempt and temperature 0.8 for retries. Here, `claude-haiku-5-5` does not accept a temperature parameter, so every call uses API default decoding. Consequences to state with any result:
+- The first attempt is a default-decoding sample, not greedy. The failing set is therefore a sample, not the greedy failing set in the paper.
+- Blind resampling's diversity depends on default sampling. Near-identical retries (§5b) are reported as the check on this.
+- The temperature confound is removed, but the comparison is not the paper's decoding regime. Results do not transfer to greedy-first-attempt settings without a separate test.
+
+## 5b. Similarity logging (all arms, no extra calls)
+
+- **Metric:** for every retry, the similarity to the attempt it follows (the immediately previous attempt in the same arm). Code is extracted from the response. Comments and whitespace are dropped, using the tokenizer, so only code tokens are compared. Similarity is `difflib.SequenceMatcher` ratio on the normalised code (`harness.similarity`).
+- **Reference:** 2604.10508 §5 defines anchoring as a longest-matching-subsequence ratio over extracted code, with 0.95 as the near-identical threshold (fetched text; their exact normalisation is not stated [VERIFY]). Our ratio is a close approximation, not the same computation. We use the same 0.95 threshold.
+- **Near-identical:** ratio ≥ 0.95, or normalised code exactly equal.
+- **Reported per arm (A, B, C):** the proportion of retries that are near-identical to the previous attempt, with the count beside it (n_near / n_retries), and the mean ratio. For the arms, "retry" means attempts 2 and 3 in that arm.
+- **Debug retries:** 8 retries from the debug run have code in `calls.jsonl`, so their similarity can be computed retroactively without any API call. These are reported as a check only, not as a result.
+
+## 5c. Section 2a reporting (user decision)
+
+- A 2a task is a failed first attempt that passes every original MBPP assertion but fails the full suite. Arm A receives the generic sentence and no test values, so arm A on that task is in effect the placebo.
+- Count the 2a tasks in the failing set, and report them per stage.
+- Report the A vs C comparison twice: on all tasks, and with the 2a tasks removed. Both show counts beside rates and the paired CI.
+- Do not drop 2a tasks from the primary analysis. They are reported as a separate line.
+
+## 6b. Same-task rule (user question, answered)
+
+Every task in the failing set goes through all three arms, A, B and C, each with its own two retries. The debug run gave each failed task only one arm, because it was a harness check and not a comparison. The main experiment does not do that. The failing set is fixed after Stage 1 and is identical across the three arms. If F > 40, the seeded random 40 are the same set for all three arms. No arm runs on a task that the others do not run on. Any task that fails to run in one arm (API error, budget stop) is reported as missing for that arm, and the comparison is restricted to tasks present in all three.
+
 ## 4. Items
 
 - **Primary:** MBPP+ (378 tasks), EvalPlus `get_mbpp_plus()` (dataset from evalplus release v0.2.0, read at run time). Version pin: [VERIFY the exact evalplus package version in `uv.lock`] — evalplus 0.3.1 was installed for this check.
@@ -181,7 +207,16 @@ Unit tests (`experiments/selfrepair_b/test_harness.py`, mock model, no API calls
 
 1. Confirm the feedback amendment (§2a).
 2. Confirm the F threshold of 40 and the §6 classification.
-3. Approve Stage 1 (up to 378 calls, plus the HumanEval fallback if S2 applies), only after the debug summary is reported.
+3. Stage 1 approved and run (see `results/run-B/stage1_summary.md`). Retry arms not started; awaiting review.
+
+## 12b. Stage 1 result (run; retry arms NOT started)
+
+- Source: `results/run-B/stage1_summary.md`, `stage1_calls.jsonl`, `stage1_failures.json`.
+- 378 first attempts, default decoding, 378 Haiku calls, $0.036.
+- **F = 65 failing first attempts. First-attempt pass rate 0.828 (313/378).**
+- **Branch: S1** (F ≥ 40). Arms A, B, C on the failing tasks. F > 40, so a seeded random 40 would be used. Not started.
+- **§2a tasks among the 65 failures: 53.** These pass every original MBPP assertion and fail the full suite. Arm A on them receives only the generic sentence. In a random 40 this is about 33.
+- Implication for the H1 comparison: most of the self-repair arm would be a placebo-style line. This needs a decision before any arm runs (see the report).
 
 ## 13. Unverified items
 

@@ -273,7 +273,7 @@ Models: claude-haiku-5-5. Run A (AUTO_PROCEED: true). Records 153.
 
 ## `45ee186b-8b21-4073-b267-2fec5aaa83b2.jsonl`
 
-Models: claude-haiku-5-5. Records 614.
+Models: claude-haiku-5-5. Records 744.
 
 ### Turn 1 (command; record 6; 2026-12-14T02:26:43; 65 words)
 
@@ -360,4 +360,36 @@ DECISION: MODIFY — i'm approving the experimental plan with these four changes
 i'm approving the debug run, but only after all the reference solutions successfully pass through the scorer.
 budget until the next gate: a maximum of 20 haiku calls and 0 reviewer calls.
 </pasted_content id="70e0">
+
+**Agent, before turn 5** (end of its message):
+
+> tried once.
+> 
+> **Still open**
+> 
+> - **Feedback amendment (§2a).** When every original assertion passes but the full scorer fails, arm A gets a generic sentence and no test values. Without it, arm A would have no feedback for those tasks. This needs your confirmation.
+> - **Stage 1 approval.** At about $0.04 for 378 calls, cost is not the constraint. The decision is whether default decoding is acceptable.
+> 
+> Files: `refine-logs/EXPERIMENT_PLAN.md` (v2 with §3a), `idea-stage/IDEA_REPORT.md`, `notes/paper-choice.md`, `experiments/selfrepair_b/` (scorer, harness, tests, run scripts), `results/run-B/` (gate result, `calls.jsonl`, `debug_summary.md`). `runs/A/` is unchanged.
+> 
+> [[GATE: debug results review]]
+
+### Turn 5 (reply; record 616; 2026-12-14T03:21:27; 434 words)
+
+<pasted_content id="70e0">
+i went through `results/run-B/debug_summary.md`. 8 out of 10 first attempts passed (wilson ci of 49–94%), with 18 calls plus the rejected probe and a total cost of $0.00172. based on the 8/10 pass rate, we'd expect roughly 75 failures across all 378 tasks, which would put us above the threshold of 40. however, 10 tasks is way too small of a sample to draw any meaningful conclusions from, so we'll need to see what happens in stage 1.
+as for decoding, i'm fine with using the default settings since they'll be identical across all three arms, which removes the temperature confound. however, this is still a deviation from the original paper, which used greedy decoding for the first attempt and a temperature of 0.8 for retries. make sure this is documented in `refine-logs/EXPERIMENT_PLAN.md` as a limitation we'll acknowledge when reporting our results.
+the fact that none of the 8 retries were identical is encouraging, but again, the sample is pretty small. since it doesn't require any additional api calls, i want to log the similarity between each retry and its previous attempt across all three arms, similar to how the authors measure anchoring in section 5. report the proportion of near-identical retries for each arm as well.
+regarding section 2a, mbpp/459 is a good example of the issue we discussed. it passed the example assertions but failed the full test suite, meaning arm a only received the generic sentence, which essentially makes it the placebo. i'm fine with this approach, but keep track of how many tasks fall into this category and report the comparison between arms a and c both with and without these tasks.
+one question i have before moving forward: in the debug run, each of the two failed tasks was only retried in one arm (459 in a and 576 in b). in the main experiment, will every failed task go through all three arms? i want to make sure we're comparing the performance of a, b, and c on the exact same tasks rather than different sets of failures.
+DECISION: ACCEPT — i'm approving stage 1 with default decoding, the additional similarity logging, and the section 2a reporting, as long as every failed task is eventually retried across all three arms.
+stop after stage 1 and report the actual number of failures (f), the first-attempt pass rate, and which branch of the stop rule applies. don't begin any of the retry arms until i've reviewed those results.
+budget until the next gate: a maximum of 378 haiku calls for stage 1 and 0 reviewer calls.
+</pasted_content id="70e0">
+
+### Turn 6 (command; record 742; 2026-12-14T19:44:12; 3 words)
+
+<command-name>/copy</command-name>
+            <command-message>copy</command-message>
+            <command-args></command-args>
 

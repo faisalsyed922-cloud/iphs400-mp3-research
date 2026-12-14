@@ -192,5 +192,37 @@ def solve_with_retries(task, arm, first, call_model, budget, max_retries=2):
             r = model_attempt(task, "C", k + 1, prev_code, None, T_RETRY, call_model, budget)
         else:
             raise ValueError(arm)
+        r.update(similarity(r["code"], prev_code))  # similarity to the attempt it follows
+        r["prev_attempt"] = attempts[-1].get("attempt", 1)
         attempts.append(r)
     return attempts
+
+
+# ---- Similarity between a retry and the attempt it follows (logged for all arms, no extra calls) ----
+import difflib
+import io
+import tokenize
+
+NEAR_IDENTICAL_RATIO = 0.95  # pre-registered threshold for "near-identical" (see plan §5b)
+
+
+def normalize_code(code):
+    """Drop comments and blank lines, collapse runs of whitespace. Code text is otherwise unchanged."""
+    out = []
+    try:
+        toks = list(tokenize.generate_tokens(io.StringIO(code).readline))
+        keep = [t for t in toks if t.type not in (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER)]
+        return " ".join(t.string for t in keep)
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        for line in code.splitlines():
+            line = line.split("#", 1)[0] if "#" in line and not ('"' in line or "'" in line) else line
+            if line.strip():
+                out.append(" ".join(line.split()))
+        return " ".join(out)
+
+
+def similarity(retry_code, prev_code):
+    """Returns dict: ratio (difflib on normalised code), identical (normalised equal), near_identical (ratio >= 0.95)."""
+    a, b = normalize_code(retry_code), normalize_code(prev_code)
+    ratio = difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
+    return {"ratio": round(ratio, 4), "identical": a == b, "near_identical": ratio >= NEAR_IDENTICAL_RATIO or a == b}

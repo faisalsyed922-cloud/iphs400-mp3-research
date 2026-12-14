@@ -87,3 +87,10 @@ except H.BudgetExceeded:
     pass
 
 print("all harness tests passed")
+
+# 8. similarity: comments and whitespace ignored; a real change is not near-identical
+assert H.similarity("def f(x):\n    return x  # note\n", "def f(x):\n\n    return x\n")["identical"]
+s_diff = H.similarity("def f(x):\n    return x + 1\n", "def f(x):\n    return x\n")
+assert not s_diff["identical"] and s_diff["ratio"] < 1.0
+assert H.similarity("def f(x):\n    return x\n", "def f(x):\n    return x\n")["near_identical"]
+print("similarity tests passed")
